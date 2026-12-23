@@ -14,9 +14,11 @@
           colors: {
             brand: {
               navy: '#062863',
+              dark: '#041C47',
               blue: '#1664FF',
+              soft: '#F2F6FC',
               safe: '#10B956',
-              danger: '#DC1426'
+              danger: '#E11D2A'
             }
           }
         }
@@ -28,6 +30,15 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background-color: #F4F7FC;
       -webkit-tap-highlight-color: transparent;
+    }
+    .hero-curve {
+      border-bottom-left-radius: 50% 36px;
+      border-bottom-right-radius: 50% 36px;
+    }
+    @media (min-width: 1024px) {
+      .hero-curve {
+        border-radius: 1.25rem;
+      }
     }
     .parabola-dock {
       background: radial-gradient(circle 34px at 50% 0, transparent 33px, #ffffff 34px);
@@ -56,34 +67,37 @@
         </div>
       </div>
       <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-        <a href="#home" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="#home" data-nav="home" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-house text-xl"></i>
           <span>Home</span>
         </a>
-        <a href="#map" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="#map" data-nav="map" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-map-pin text-xl"></i>
           <span>Live Map</span>
         </a>
-        <a href="#alerts" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
-          <i class="ph ph-bell text-xl"></i>
-          <span>Alerts</span>
+        <a href="#alerts" data-nav="alerts" class="nav-item flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <div class="flex items-center gap-3">
+            <i class="ph ph-bell text-xl"></i>
+            <span>Alerts</span>
+          </div>
+          <span class="bg-brand-danger text-white text-[11px] font-bold px-2 py-0.5 rounded-full">2</span>
         </a>
-        <a href="#profile" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-semibold text-sm transition">
+        <a href="#profile" data-nav="profile" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-semibold text-sm transition">
           <i class="ph-fill ph-first-aid-kit text-xl"></i>
           <span>Emergency Profile</span>
         </a>
-        <a href="#contacts" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="#contacts" data-nav="contacts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-users-three text-xl"></i>
           <span>Trusted Contacts</span>
         </a>
-        <a href="#history" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="#history" data-nav="history" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-clock-counter-clockwise text-xl"></i>
           <span>Safety History</span>
         </a>
       </nav>
       <div class="p-4 border-t border-white/10">
         <div class="flex items-center gap-3 p-3 rounded-xl bg-white/10">
-          <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center font-bold text-sm">FA</div>
+          <img src="https://ui-avatars.com/api/?name=Favour+Adebajo&background=1664FF&color=fff&bold=true" alt="Favour Adebajo" class="w-10 h-10 rounded-full object-cover ring-2 ring-white/30">
           <div class="min-w-0 flex-1">
             <p class="text-sm font-semibold truncate">Favour Adebajo</p>
             <p class="text-xs text-emerald-300 flex items-center gap-1">
@@ -95,56 +109,73 @@
     </aside>
 
     <div class="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
-      <header class="sticky top-0 z-30 bg-white border-b border-slate-200/80">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
+      <header class="sticky top-0 z-30 bg-brand-navy lg:bg-white lg:border-b lg:border-slate-200 text-white lg:text-slate-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" id="back-btn" aria-label="Go back" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy flex items-center justify-center transition">
+            <button type="button" id="back-btn" aria-label="Go back" class="w-10 h-10 rounded-xl bg-white/10 lg:bg-slate-100 hover:bg-white/20 lg:hover:bg-slate-200 flex items-center justify-center transition">
               <i class="ph-bold ph-arrow-left text-xl"></i>
             </button>
-            <div>
-              <h1 class="text-lg lg:text-xl font-bold text-brand-navy leading-tight">Emergency Profile</h1>
-              <p class="hidden sm:block text-xs text-slate-500">Be prepared. In an emergency, get help fast.</p>
+            <div class="hidden lg:block">
+              <h1 class="text-xl font-bold text-slate-900">Emergency Profile</h1>
+              <p class="text-xs text-slate-500">Be prepared. In an emergency, get help fast.</p>
+            </div>
+            <div class="flex items-center gap-2 lg:hidden">
+              <div class="w-8 h-8 rounded-lg bg-brand-blue flex items-center justify-center">
+                <i class="ph-fill ph-shield-check text-lg text-white"></i>
+              </div>
+              <span class="text-base font-bold tracking-tight">Emergency Profile</span>
             </div>
           </div>
-          <button type="button" data-modal-target="info-modal" data-modal-toggle="info-modal" aria-label="Profile Info" class="w-10 h-10 rounded-full border-2 border-brand-blue/30 text-brand-blue hover:bg-blue-50 flex items-center justify-center transition">
-            <i class="ph-bold ph-info text-xl"></i>
-          </button>
+          <div class="flex items-center gap-2.5">
+            <button type="button" data-modal-target="info-modal" data-modal-toggle="info-modal" aria-label="Profile Info" class="w-10 h-10 rounded-full flex items-center justify-center bg-white/10 lg:bg-slate-100 hover:bg-white/20 lg:hover:bg-slate-200 transition">
+              <i class="ph-bold ph-info text-xl"></i>
+            </button>
+            <button type="button" data-modal-target="edit-profile-modal" data-modal-toggle="edit-profile-modal" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 lg:bg-blue-50 text-white lg:text-brand-blue hover:bg-white/25 lg:hover:bg-blue-100 transition">
+              <i class="ph-fill ph-pencil-simple text-sm"></i>
+              Edit
+            </button>
+          </div>
         </div>
       </header>
 
-      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-8 space-y-6">
-        <p class="sm:hidden text-sm text-slate-600 text-center -mt-2">Be prepared. In an emergency, get help fast.</p>
-
-        <section class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/20">
-              <i class="ph-fill ph-user text-3xl sm:text-4xl"></i>
-              <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-brand-navy ring-4 ring-white flex items-center justify-center">
-                <i class="ph-bold ph-plus text-xs text-white"></i>
-              </span>
+      <main class="flex-1 w-full max-w-6xl mx-auto lg:px-8 lg:py-6 space-y-6">
+        <section class="relative bg-gradient-to-b from-brand-navy to-[#08347D] text-white px-5 pt-3 pb-14 lg:p-8 hero-curve lg:shadow-lg lg:shadow-blue-950/10">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0 ring-4 ring-white/20 shadow-lg">
+                <i class="ph-fill ph-user text-3xl sm:text-4xl"></i>
+                <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-brand-navy ring-2 ring-white flex items-center justify-center">
+                  <i class="ph-bold ph-plus text-xs text-white"></i>
+                </span>
+              </div>
+              <div>
+                <h2 id="profile-name" class="text-2xl sm:text-3xl font-bold tracking-tight">Favour Adebajo</h2>
+                <p id="profile-subtitle" class="text-sm text-blue-100/90 mt-0.5">Student • OAU</p>
+                <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span id="profile-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-safe text-white text-xs font-semibold shadow-sm">
+                    <i class="ph-fill ph-check-circle text-sm"></i>
+                    Profile Complete
+                  </span>
+                  <span class="sm:hidden text-xs text-blue-100/85">Be prepared. In an emergency, get help fast.</span>
+                </div>
+              </div>
             </div>
-            <div>
-              <h2 id="profile-name" class="text-xl font-bold text-brand-navy leading-tight">Favour Adebajo</h2>
-              <p id="profile-subtitle" class="text-sm text-slate-500 mt-0.5">Student • OAU</p>
-              <span id="profile-status-badge" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                <i class="ph-fill ph-check-circle text-sm text-brand-safe"></i>
-                Profile Complete
-              </span>
-            </div>
+            <button type="button" data-modal-target="edit-profile-modal" data-modal-toggle="edit-profile-modal" class="sm:hidden self-start inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+              <i class="ph-fill ph-pencil-simple text-sm"></i>
+              Edit Profile
+            </button>
           </div>
-          <button type="button" data-modal-target="edit-profile-modal" data-modal-toggle="edit-profile-modal" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-sm font-semibold transition">
-            <i class="ph-fill ph-pencil-simple text-base"></i>
-            Edit
-          </button>
         </section>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="px-4 sm:px-6 lg:px-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <section class="lg:col-span-6 space-y-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center">
-                <i class="ph-fill ph-first-aid text-lg"></i>
-              </span>
-              <h3 class="text-base font-bold text-brand-navy">Medical Information</h3>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-brand-navy/10 text-brand-navy flex items-center justify-center">
+                  <i class="ph-fill ph-first-aid text-lg"></i>
+                </span>
+                <h3 class="text-base font-bold text-brand-navy">Medical Information</h3>
+              </div>
             </div>
             <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm divide-y divide-slate-100">
               <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
@@ -180,19 +211,19 @@
           <section class="lg:col-span-6 space-y-3">
             <div>
               <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center">
+                <span class="w-8 h-8 rounded-lg bg-brand-navy/10 text-brand-navy flex items-center justify-center">
                   <i class="ph-fill ph-users-three text-lg"></i>
                 </span>
                 <h3 class="text-base font-bold text-brand-navy">ICE Contacts</h3>
               </div>
-              <p class="text-xs text-slate-500 mt-1 ml-10.5">People to be contacted in an emergency.</p>
+              <p class="text-xs text-slate-500 mt-1">People to be contacted in an emergency.</p>
             </div>
             <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-4 space-y-3">
               <div id="ice-contacts-list" class="divide-y divide-slate-100">
                 <div class="pb-3 flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="text-sm font-bold text-slate-400 w-4">1.</span>
-                    <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-brand-navy text-white flex items-center justify-center shrink-0">
                       <i class="ph-fill ph-phone text-lg"></i>
                     </div>
                     <div class="min-w-0">
@@ -208,7 +239,7 @@
                 <div class="pt-3 flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="text-sm font-bold text-slate-400 w-4">2.</span>
-                    <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-brand-navy text-white flex items-center justify-center shrink-0">
                       <i class="ph-fill ph-phone text-lg"></i>
                     </div>
                     <div class="min-w-0">
@@ -230,10 +261,10 @@
           </section>
         </div>
 
-        <section class="space-y-3">
+        <section class="px-4 sm:px-6 lg:px-0 space-y-3">
           <div>
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center">
+              <span class="w-8 h-8 rounded-lg bg-brand-navy/10 text-brand-navy flex items-center justify-center">
                 <i class="ph-fill ph-eye text-lg"></i>
               </span>
               <h3 class="text-base font-bold text-brand-navy">Visibility</h3>
@@ -281,7 +312,7 @@
       </button>
     </div>
     <button type="button" id="parabola-trigger-btn" aria-label="Open Quick Actions Drawer" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-brand-blue to-brand-navy text-white shadow-xl shadow-blue-900/35 ring-4 ring-white flex items-center justify-center active:scale-95 transition">
-      <i id="parabola-trigger-icon" class="ph-fill ph-plus text-2xl transition-transform duration-300"></i>
+      <i id="parabola-trigger-icon" class="ph-fill ph-shield-plus text-2xl transition-transform duration-300"></i>
     </button>
   </div>
 
@@ -457,7 +488,7 @@
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
           <span class="text-sm font-bold text-slate-400 w-4">${index}.</span>
-          <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-full bg-brand-navy text-white flex items-center justify-center shrink-0">
             <i class="ph-fill ph-phone text-lg"></i>
           </div>
           <div class="min-w-0">
