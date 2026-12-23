@@ -35,7 +35,7 @@
         </div>
       </a>
       <div class="flex md:order-2 space-x-3 md:space-x-0">
-        <a href="#contact" class="text-white bg-sky-600 hover:bg-sky-500 focus:ring-4 focus:outline-none focus:ring-sky-900 font-medium rounded-lg text-sm px-4 py-2 text-center transition-colors inline-flex items-center gap-1.5">
+        <a data-section="booking" href="#booking" class="text-white bg-sky-600 hover:bg-sky-500 focus:ring-4 focus:outline-none focus:ring-sky-900 font-medium rounded-lg text-sm px-4 py-2 text-center transition-colors inline-flex items-center gap-1.5">
           <span>Book Me</span>
           <i class="ph ph-arrow-up-right text-base"></i>
         </a>
@@ -45,18 +45,18 @@
         </button>
       </div>
       <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
-        <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-800 rounded-xl bg-slate-900 md:space-x-8 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
-          <li><a href="#home" class="block py-2 px-3 text-white bg-sky-600 rounded-lg md:bg-transparent md:text-sky-400 md:p-0">Home</a></li>
-          <li><a href="#tiktoks" class="block py-2 px-3 text-slate-300 rounded-lg hover:bg-slate-800 md:hover:bg-transparent md:hover:text-sky-400 md:p-0 transition-colors">TikToks</a></li>
-          <li><a href="#services" class="block py-2 px-3 text-slate-300 rounded-lg hover:bg-slate-800 md:hover:bg-transparent md:hover:text-sky-400 md:p-0 transition-colors">Services</a></li>
-          <li><a href="#about" class="block py-2 px-3 text-slate-300 rounded-lg hover:bg-slate-800 md:hover:bg-transparent md:hover:text-sky-400 md:p-0 transition-colors">About</a></li>
-          <li><a href="#contact" class="block py-2 px-3 text-slate-300 rounded-lg hover:bg-slate-800 md:hover:bg-transparent md:hover:text-sky-400 md:p-0 transition-colors">Contact</a></li>
+        <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-800 rounded-xl bg-slate-900 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+          <li><a data-section="home" href="#home" class="section-link block py-2 px-3 rounded-lg md:p-0">Overview</a></li>
+          <li><a data-section="videos" href="#videos" class="section-link block py-2 px-3 rounded-lg md:p-0">Videos</a></li>
+          <li><a data-section="tiktoks" href="#tiktoks" class="section-link block py-2 px-3 rounded-lg md:p-0">TikTok</a></li>
+          <li><a data-section="images" href="#images" class="section-link block py-2 px-3 rounded-lg md:p-0">Images</a></li>
+          <li><a data-section="booking" href="#booking" class="section-link block py-2 px-3 rounded-lg md:p-0">Booking</a></li>
         </ul>
       </div>
     </div>
   </nav>
 
-  <section id="home" class="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden">
+  <section id="home" class="section-panel relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-900/25 via-slate-950 to-slate-950 -z-10"></div>
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -72,7 +72,7 @@
             I create scroll-stopping short-form videos, lifestyle storytelling, tech reviews, and branded TikTok campaigns engineered for high retention and real conversions.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="#tiktoks" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-sky-600 rounded-xl hover:bg-sky-500 focus:ring-4 focus:ring-sky-900 transition-all shadow-lg shadow-sky-600/20">
+            <a data-section="tiktoks" href="#tiktoks" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-sky-600 rounded-xl hover:bg-sky-500 focus:ring-4 focus:ring-sky-900 transition-all shadow-lg shadow-sky-600/20">
               <i class="ph-fill ph-tiktok-logo text-xl"></i>
               Browse TikTok Videos
             </a>
@@ -124,7 +124,27 @@
     </div>
   </section>
 
-  <section id="tiktoks" class="py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
+  <section id="videos" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80">
+    <div class="max-w-screen-xl mx-auto px-4">
+      <p class="text-sm font-semibold text-sky-400 uppercase tracking-wider mb-2">Video Portfolio</p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-8">Featured Videos</h2>
+      <div id="uploaded-video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"></div>
+    </div>
+  </section>
+
+  <section id="images" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
+    <div class="max-w-screen-xl mx-auto px-4">
+      <p class="text-sm font-semibold text-sky-400 uppercase tracking-wider mb-2">Photo Portfolio</p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-8">Images</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <img src="https://res.cloudinary.com/da7o22rnq/image/upload/v1798058585/editor-uploads/dubqr81k3g8pls6ldjmt.png" alt="Adejumo Fathiat photo 1" class="w-full h-[420px] object-cover rounded-2xl border border-slate-800" loading="lazy">
+        <img src="https://res.cloudinary.com/da7o22rnq/image/upload/v1798058570/editor-uploads/pyha7thhuxccltfb01vd.png" alt="Adejumo Fathiat photo 2" class="w-full h-[420px] object-cover rounded-2xl border border-slate-800" loading="lazy">
+        <img src="https://res.cloudinary.com/da7o22rnq/image/upload/v1798058553/editor-uploads/w7cgh0knmei76zxo2fwl.png" alt="Adejumo Fathiat main photo" class="w-full h-[420px] object-cover rounded-2xl border border-slate-800" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section id="tiktoks" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -144,7 +164,7 @@
     </div>
   </section>
 
-  <section id="services" class="py-16 md:py-24 border-t border-slate-800/80">
+  <section id="services" class="booking-panel hidden py-16 md:py-24 border-t border-slate-800/80">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-14">
         <p class="text-sm font-semibold text-sky-400 uppercase tracking-wider mb-2">Work With Me</p>
@@ -192,7 +212,7 @@
     </div>
   </section>
 
-  <section id="about" class="py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
+  <section id="about" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="grid lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-5">
@@ -235,7 +255,7 @@
     </div>
   </section>
 
-  <section id="contact" class="py-16 md:py-24 border-t border-slate-800/80">
+  <section id="contact" class="booking-panel hidden py-16 md:py-24 border-t border-slate-800/80">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="grid lg:grid-cols-12 gap-10">
         <div class="lg:col-span-5 space-y-6">
@@ -312,32 +332,21 @@
     <div class="max-w-screen-xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
       <p>&copy; 2026 Adejumo Fathiat (@fathia1619). All rights reserved.</p>
       <div class="flex items-center gap-6">
-        <a href="#home" class="hover:text-white transition-colors">Home</a>
-        <a href="#tiktoks" class="hover:text-white transition-colors">TikToks</a>
-        <a href="#services" class="hover:text-white transition-colors">Services</a>
-        <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+        <a data-section="home" href="#home" class="hover:text-white transition-colors">Home</a>
+        <a data-section="tiktoks" href="#tiktoks" class="hover:text-white transition-colors">TikToks</a>
+        <a data-section="booking" href="#booking" class="hover:text-white transition-colors">Booking</a>
+        
       </div>
     </div>
   </footer>
 
   <div class="fixed bottom-0 left-0 z-40 w-full h-16 bg-slate-950/95 border-t border-slate-800 md:hidden glass-nav">
-    <div class="grid h-full max-w-lg grid-cols-4 mx-auto font-medium">
-      <a href="#home" class="inline-flex flex-col items-center justify-center px-5 hover:bg-slate-900 text-sky-400">
-        <i class="ph-fill ph-house text-xl mb-1"></i>
-        <span class="text-[11px]">Home</span>
-      </a>
-      <a href="#tiktoks" class="inline-flex flex-col items-center justify-center px-5 hover:bg-slate-900 text-slate-400 hover:text-white">
-        <i class="ph-fill ph-tiktok-logo text-xl mb-1"></i>
-        <span class="text-[11px]">TikToks</span>
-      </a>
-      <a href="#services" class="inline-flex flex-col items-center justify-center px-5 hover:bg-slate-900 text-slate-400 hover:text-white">
-        <i class="ph ph-briefcase text-xl mb-1"></i>
-        <span class="text-[11px]">Services</span>
-      </a>
-      <a href="#contact" class="inline-flex flex-col items-center justify-center px-5 hover:bg-slate-900 text-slate-400 hover:text-white">
-        <i class="ph ph-envelope text-xl mb-1"></i>
-        <span class="text-[11px]">Book</span>
-      </a>
+    <div class="grid grid-cols-5 h-full max-w-lg mx-auto font-medium">
+      <a data-section="home" href="#home" class="section-link inline-flex flex-col items-center justify-center text-slate-300"><i class="ph-fill ph-house text-xl mb-1"></i><span class="text-[10px]">Home</span></a>
+      <a data-section="videos" href="#videos" class="section-link inline-flex flex-col items-center justify-center text-slate-300"><i class="ph-fill ph-video-camera text-xl mb-1"></i><span class="text-[10px]">Videos</span></a>
+      <a data-section="tiktoks" href="#tiktoks" class="section-link inline-flex flex-col items-center justify-center text-slate-300"><i class="ph-fill ph-tiktok-logo text-xl mb-1"></i><span class="text-[10px]">TikTok</span></a>
+      <a data-section="images" href="#images" class="section-link inline-flex flex-col items-center justify-center text-slate-300"><i class="ph-fill ph-image text-xl mb-1"></i><span class="text-[10px]">Images</span></a>
+      <a data-section="booking" href="#booking" class="section-link inline-flex flex-col items-center justify-center text-slate-300"><i class="ph-fill ph-calendar-check text-xl mb-1"></i><span class="text-[10px]">Booking</span></a>
     </div>
   </div>
 
@@ -462,25 +471,7 @@
         thumb: "https://res.cloudinary.com/da7o22rnq/image/upload/v1798058570/editor-uploads/pyha7thhuxccltfb01vd.png",
         url: "https://www.tiktok.com/@fathia1619",
         desc: "Quick editing tutorial demonstrating pacing, pop-in subtitles, and sound effect layering."
-      },
-      ...[
-        "VID-20261223-WA0030.mp4",
-        "VID-20261223-WA0031.mp4",
-        "VID-20261223-WA0032.mp4",
-        "VID-20261223-WA0034.mp4",
-        "VID-20261223-WA0033.mp4"
-      ].map((filename, index) => ({
-        title: `Featured Video ${index + 1}`,
-        category: "lifestyle",
-        label: "Featured Video",
-        views: "",
-        likes: "",
-        duration: "Play video",
-        thumb: "https://res.cloudinary.com/da7o22rnq/image/upload/v1798058553/editor-uploads/w7cgh0knmei76zxo2fwl.png",
-        video: filename,
-        url: "https://www.tiktok.com/@fathia1619",
-        desc: "Watch this featured video from Adejumo Fathiat's portfolio."
-      }))
+      }
     ];
 
     const grid = document.getElementById("tiktok-grid");
@@ -561,6 +552,53 @@
       e.target.reset();
       setTimeout(() => feedback.classList.add("hidden"), 5000);
     });
+
+    const uploadedVideos = [
+      "VID-20261223-WA0030.mp4",
+      "VID-20261223-WA0031.mp4",
+      "VID-20261223-WA0032.mp4",
+      "VID-20261223-WA0034.mp4",
+      "VID-20261223-WA0033.mp4"
+    ];
+    document.getElementById("uploaded-video-grid").innerHTML = uploadedVideos.map((file, index) => `
+      <article class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
+        <video src="${file}" class="w-full aspect-[9/16] object-cover bg-black" controls playsinline preload="metadata" aria-label="Portfolio video ${index + 1}"></video>
+        <p class="p-3 text-sm font-semibold text-white">Portfolio Video ${index + 1}</p>
+      </article>`).join("");
+
+    // Section navigation: show only the selected page group.
+    const sectionGroups = {
+      home: ["home", "about"],
+      videos: ["videos"],
+      tiktoks: ["tiktoks"],
+      images: ["images"],
+      booking: ["services", "contact"]
+    };
+    function showSection(name) {
+      const visible = sectionGroups[name] || sectionGroups.home;
+      document.querySelectorAll(".section-panel, .booking-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", !visible.includes(panel.id));
+      });
+      document.querySelectorAll(".section-link").forEach((link) => {
+        const active = link.dataset.section === name;
+        link.classList.toggle("text-sky-400", active);
+        link.classList.toggle("text-slate-300", !active);
+        link.classList.toggle("font-bold", active);
+        link.setAttribute("aria-current", active ? "page" : "false");
+      });
+      history.replaceState(null, "", `#${name}`);
+      document.getElementById("navbar-sticky").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("[data-section]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        showSection(link.dataset.section);
+      });
+    });
+    const initialSection = location.hash.slice(1);
+    const validSections = ["home", "videos", "tiktoks", "images", "booking"];
+    showSection(validSections.includes(initialSection) ? initialSection : "home");
 
     renderVideos();
   </script>
