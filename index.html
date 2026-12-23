@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SafeLife — Personal Safety Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#062863',
+              dark: '#041C47',
+              blue: '#1664FF',
+              soft: '#F2F6FC',
+              safe: '#10B956',
+              danger: '#E11D2A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #F4F7FC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-curve {
+      border-bottom-left-radius: 50% 36px;
+      border-bottom-right-radius: 50% 36px;
+    }
+    @media (min-width: 1024px) {
+      .hero-curve {
+        border-radius: 1.25rem;
+      }
+    }
+    .safe-pulse {
+      box-shadow: 0 0 0 10px rgba(16, 185, 86, 0.16), 0 0 0 22px rgba(16, 185, 86, 0.08);
+    }
+    .sos-hold-ring {
+      transition: stroke-dashoffset 0.05s linear;
+    }
+    .parabola-dock {
+      background: radial-gradient(circle 34px at 50% 0, transparent 33px, #ffffff 34px);
+      filter: drop-shadow(0 -6px 18px rgba(6, 40, 99, 0.08));
+    }
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      border-top-left-radius: 50% 28px;
+      border-top-right-radius: 50% 28px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24 lg:pb-8">
+  <div class="flex min-h-screen">
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-brand-navy text-white z-40 border-r border-white/10">
+      <div class="flex items-center gap-3 px-6 h-20 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center shadow-lg shadow-blue-900/40">
+          <i class="ph-fill ph-shield-check text-2xl text-white"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight">SafeLife</span>
+          <p class="text-[11px] text-blue-200 leading-none mt-0.5">Personal Safety</p>
+        </div>
+      </div>
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <a href="#home" data-nav="home" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-medium text-sm transition">
+          <i class="ph-fill ph-house text-xl"></i>
+          <span>Home</span>
+        </a>
+        <a href="#map" data-nav="map" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-map-pin text-xl"></i>
+          <span>Live Map</span>
+        </a>
+        <a href="#alerts" data-nav="alerts" class="nav-item flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <div class="flex items-center gap-3">
+            <i class="ph ph-bell text-xl"></i>
+            <span>Alerts</span>
+          </div>
+          <span id="sidebar-alert-badge" class="bg-brand-danger text-white text-[11px] font-bold px-2 py-0.5 rounded-full">2</span>
+        </a>
+        <a href="#contacts" data-nav="contacts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-users-three text-xl"></i>
+          <span>Trusted Contacts</span>
+        </a>
+        <a href="#history" data-nav="history" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-clock-counter-clockwise text-xl"></i>
+          <span>Safety History</span>
+        </a>
+        <a href="#offline" data-nav="offline" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-wifi-slash text-xl"></i>
+          <span>Offline Safety</span>
+        </a>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/10">
+          <img src="https://ui-avatars.com/api/?name=Adeola&background=1664FF&color=fff&bold=true" alt="Adeola" class="w-10 h-10 rounded-full object-cover ring-2 ring-white/30">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold truncate">Adeola</p>
+            <p class="text-xs text-emerald-300 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Protected
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
+      <header class="sticky top-0 z-30 bg-brand-navy lg:bg-white lg:border-b lg:border-slate-200 text-white lg:text-slate-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 lg:hidden">
+            <div class="w-9 h-9 rounded-xl bg-brand-blue flex items-center justify-center">
+              <i class="ph-fill ph-shield-check text-xl text-white"></i>
+            </div>
+            <span class="text-lg font-bold tracking-tight">SafeLife</span>
+          </div>
+          <div class="hidden lg:block">
+            <h1 class="text-xl font-bold text-slate-900">Good morning, Adeola</h1>
+            <p class="text-xs text-slate-500">Your safety matters. We're always here.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="connection-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-100 lg:bg-emerald-50 lg:text-emerald-700 border border-emerald-400/30 lg:border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              All systems active
+            </span>
+            <button type="button" data-modal-target="alerts-modal" data-modal-toggle="alerts-modal" class="relative w-10 h-10 rounded-full flex items-center justify-center bg-white/10 lg:bg-slate-100 hover:bg-white/20 lg:hover:bg-slate-200 transition">
+              <i class="ph ph-bell text-xl"></i>
+              <span id="top-alert-badge" class="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-brand-danger text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-brand-navy lg:ring-white">2</span>
+            </button>
+            <button type="button" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white/40 lg:ring-slate-200">
+              <img src="https://ui-avatars.com/api/?name=Adeola&background=1664FF&color=fff&bold=true" alt="Adeola" class="w-full h-full object-cover">
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-6xl mx-auto lg:px-8 lg:py-6">
+        <section class="relative bg-gradient-to-b from-brand-navy to-[#08347D] text-white px-5 pt-3 pb-16 lg:pb-8 lg:p-8 hero-curve lg:shadow-lg lg:shadow-blue-950/10">
+          <div class="lg:flex lg:items-center lg:justify-between gap-6">
+            <div class="lg:max-w-lg">
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight lg:hidden">Good morning, Adeola</h2>
+              <p class="text-sm text-blue-100/90 mt-1 lg:hidden">Your safety matters. We're always here.</p>
+              <div class="mt-4 lg:mt-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-safe text-white text-xs sm:text-sm font-semibold shadow-sm">
+                <i class="ph-fill ph-check-circle text-base"></i>
+                <span id="hero-status-pill">All systems active</span>
+              </div>
+              <p class="hidden lg:block text-sm text-blue-100/90 mt-4 leading-relaxed">
+                Real-time monitoring, instant SOS triggers, and offline emergency protection are ready. Hold the SOS button for 3 seconds in an emergency.
+              </p>
+            </div>
+            <div class="hidden lg:flex items-center gap-4">
+              <button type="button" id="safe-status-btn-desktop" class="w-36 h-36 rounded-full bg-gradient-to-b from-emerald-400 to-brand-safe flex flex-col items-center justify-center text-white safe-pulse border-4 border-white/25 transition hover:scale-105 active:scale-95">
+                <i class="ph-fill ph-shield-check text-4xl"></i>
+                <span class="text-2xl font-bold leading-tight mt-0.5">Safe</span>
+                <span class="text-[11px] text-emerald-50">You're all good</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="relative -mt-14 lg:hidden flex justify-center z-10 mb-5">
+          <button type="button" id="safe-status-btn-mobile" class="w-36 h-36 rounded-full bg-gradient-to-b from-emerald-400 to-brand-safe flex flex-col items-center justify-center text-white safe-pulse border-4 border-white shadow-xl transition active:scale-95">
+            <i class="ph-fill ph-shield-check text-4xl"></i>
+            <span class="text-2xl font-bold leading-tight mt-0.5">Safe</span>
+            <span class="text-[11px] text-emerald-50 font-medium">You're all good</span>
+          </button>
+        </div>
+
+        <section class="px-4 sm:px-6 lg:px-0 lg:mt-6">
+          <div class="flex items-center justify-between mb-3 lg:mb-4">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Safety Controls</h3>
+            <span class="text-xs text-slate-400">Tap a module to open</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <button type="button" id="sos-card-btn" class="group relative bg-white hover:bg-red-50/40 border border-slate-100 hover:border-red-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3 select-none touch-none">
+              <div class="relative w-12 h-12 rounded-full bg-brand-danger/10 flex items-center justify-center shrink-0">
+                <svg class="absolute inset-0 w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(225,29,42,0.18)" stroke-width="3"></circle>
+                  <circle id="sos-progress-circle" class="sos-hold-ring" cx="24" cy="24" r="21" fill="none" stroke="#E11D2A" stroke-width="3" stroke-dasharray="132" stroke-dashoffset="132" stroke-linecap="round"></circle>
+                </svg>
+                <div class="w-9 h-9 rounded-full bg-brand-danger flex items-center justify-center text-white">
+                  <i class="ph-fill ph-warning text-lg"></i>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">SOS</h4>
+                <p id="sos-helper-text" class="text-xs text-slate-500 leading-snug mt-0.5">Press & hold for 3 seconds</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('Discreet SOS', 'Silent audio trigger is armed and monitoring.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-microphone-slash text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Discreet SOS</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">Silent trigger (on sound)</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('Journey Safety', 'Plan and track your route with automated check-ins.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-map-pin text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Journey Safety</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">Plan & track trips</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('Live Tracking', 'Your location sharing link is ready.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-navigation-arrow text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Live Tracking</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">Share your location</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('Trusted Contacts', 'Manage emergency contacts and priority alerts.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-users text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Trusted Contacts</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">Manage contacts</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('Safety History', 'Review past alerts, trips, and activity logs.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-shield-warning text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Safety History</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">View past alerts</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('AI Safety Monitor', 'Real-time risk analysis is active with low risk level.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-chart-bar text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">AI Safety Monitor</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">Real-time risk analysis</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="openFeatureToast('Offline Safety', 'Emergency SMS & local alerts ready without internet.')" class="bg-white hover:bg-blue-50/40 border border-slate-100 hover:border-blue-200 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-brand-blue shrink-0">
+                <i class="ph-fill ph-gear text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Offline Safety</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">Works without internet</p>
+              </div>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden">
+    <div class="relative h-[74px] parabola-dock border-t border-slate-200/70 flex items-center justify-around px-2">
+      <a href="#home" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-brand-blue">
+        <i class="ph-fill ph-house text-2xl"></i>
+        <span class="text-[11px] font-semibold">Home</span>
+      </a>
+      <a href="#map" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-map-pin text-2xl"></i>
+        <span class="text-[11px] font-medium">Map</span>
+      </a>
+      <div class="w-14"></div>
+      <button type="button" data-modal-target="alerts-modal" data-modal-toggle="alerts-modal" class="relative mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-bell text-2xl"></i>
+        <span class="text-[11px] font-medium">Alerts</span>
+        <span class="absolute top-0 right-2.5 w-4 h-4 rounded-full bg-brand-danger text-white text-[9px] font-bold flex items-center justify-center">2</span>
+      </button>
+      <button type="button" id="open-more-drawer" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-list text-2xl"></i>
+        <span class="text-[11px] font-medium">More</span>
+      </button>
+    </div>
+    <button type="button" id="parabola-trigger-btn" aria-label="Open Quick Safety Drawer" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-brand-blue to-brand-navy text-white shadow-xl shadow-blue-900/35 ring-4 ring-white flex items-center justify-center active:scale-95 transition">
+      <i id="parabola-trigger-icon" class="ph-fill ph-shield-plus text-2xl transition-transform duration-300"></i>
+    </button>
+  </div>
+
+  <div id="parabola-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 opacity-0 pointer-events-none lg:hidden"></div>
+  <div id="parabola-drawer-panel" class="drawer-panel fixed inset-x-0 bottom-0 z-50 bg-white shadow-2xl px-6 pt-5 pb-8 translate-y-full lg:hidden">
+    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-4"></div>
+    <div class="text-center mb-5">
+      <h3 class="text-base font-bold text-slate-900">Quick Safety Actions</h3>
+      <p class="text-xs text-slate-500">Instant access to emergency tools</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mb-5">
+      <button type="button" onclick="closeParabolaDrawer(); openFeatureToast('Emergency Call', 'Ready to dial local emergency services.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-red-50 text-brand-danger active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-danger text-white flex items-center justify-center">
+          <i class="ph-fill ph-phone-call text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Call Help</span>
+      </button>
+      <button type="button" onclick="closeParabolaDrawer(); openFeatureToast('Live Share', 'Sharing current GPS coordinates with trusted contacts.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-blue-50 text-brand-blue active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blue text-white flex items-center justify-center">
+          <i class="ph-fill ph-share-network text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Share Live</span>
+      </button>
+      <button type="button" onclick="closeParabolaDrawer(); openFeatureToast('Fake Call', 'Scheduling a discreet incoming call in 10 seconds.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-emerald-50 text-emerald-700 active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-safe text-white flex items-center justify-center">
+          <i class="ph-fill ph-device-mobile-speaker text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Fake Call</span>
+      </button>
+    </div>
+    <button type="button" id="close-parabola-drawer" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Close</button>
+  </div>
+
+  <div id="alerts-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+    <div class="relative p-4 w-full max-w-md max-h-full">
+      <div class="relative bg-white rounded-2xl shadow-xl border border-slate-100">
+        <div class="flex items-center justify-between p-4 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Safety Alerts (2)</h3>
+          <button type="button" data-modal-hide="alerts-modal" class="text-slate-400 hover:text-slate-700 rounded-lg w-8 h-8 inline-flex justify-center items-center">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 flex gap-3">
+            <i class="ph-fill ph-check-circle text-emerald-600 text-xl shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Check-in confirmed</p>
+              <p class="text-xs text-slate-600">All systems are active and monitoring normally.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 flex gap-3">
+            <i class="ph-fill ph-wifi-slash text-brand-blue text-xl shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Offline backup ready</p>
+              <p class="text-xs text-slate-600">Local SMS alerts are cached for zero-signal areas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="feature-toast" class="fixed top-20 right-4 z-50 hidden max-w-xs bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-start gap-3">
+    <i class="ph-fill ph-shield-check text-emerald-400 text-xl shrink-0 mt-0.5"></i>
+    <div>
+      <p id="toast-title" class="text-sm font-bold"></p>
+      <p id="toast-message" class="text-xs text-slate-300 mt-0.5"></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+  <script>
+    const parabolaTrigger = document.getElementById('parabola-trigger-btn');
+    const parabolaIcon = document.getElementById('parabola-trigger-icon');
+    const openMoreBtn = document.getElementById('open-more-drawer');
+    const closeDrawerBtn = document.getElementById('close-parabola-drawer');
+    const drawerBackdrop = document.getElementById('parabola-drawer-backdrop');
+    const drawerPanel = document.getElementById('parabola-drawer-panel');
+    let isDrawerOpen = false;
+
+    function openParabolaDrawer() {
+      isDrawerOpen = true;
+      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.remove('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(45deg)';
+    }
+
+    function closeParabolaDrawer() {
+      isDrawerOpen = false;
+      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.add('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(0deg)';
+    }
+
+    parabolaTrigger.addEventListener('click', () => isDrawerOpen ? closeParabolaDrawer() : openParabolaDrawer());
+    openMoreBtn.addEventListener('click', openParabolaDrawer);
+    closeDrawerBtn.addEventListener('click', closeParabolaDrawer);
+    drawerBackdrop.addEventListener('click', closeParabolaDrawer);
+
+    let toastTimer;
+    function openFeatureToast(title, message) {
+      const toast = document.getElementById('feature-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    const sosBtn = document.getElementById('sos-card-btn');
+    const sosCircle = document.getElementById('sos-progress-circle');
+    const sosText = document.getElementById('sos-helper-text');
+    const circumference = 132;
+    let holdTimer = null;
+    let holdStart = 0;
+
+    function startSosHold(e) {
+      e.preventDefault();
+      holdStart = Date.now();
+      sosText.textContent = 'Keep holding...';
+      holdTimer = setInterval(() => {
+        const elapsed = Date.now() - holdStart;
+        const progress = Math.min(elapsed / 3000, 1);
+        sosCircle.style.strokeDashoffset = circumference * (1 - progress);
+        if (progress >= 1) {
+          cancelSosHold(true);
+          openFeatureToast('SOS Triggered', 'Emergency alert dispatched to your trusted contacts.');
+        }
+      }, 40);
+    }
+
+    function cancelSosHold(completed = false) {
+      clearInterval(holdTimer);
+      holdTimer = null;
+      sosCircle.style.strokeDashoffset = circumference;
+      sosText.textContent = completed ? 'Alert sent!' : 'Press & hold for 3 seconds';
+      if (completed) {
+        setTimeout(() => sosText.textContent = 'Press & hold for 3 seconds', 3000);
+      }
+    }
+
+    sosBtn.addEventListener('mousedown', startSosHold);
+    sosBtn.addEventListener('touchstart', startSosHold, { passive: false });
+    window.addEventListener('mouseup', () => { if (holdTimer) cancelSosHold(false); });
+    window.addEventListener('touchend', () => { if (holdTimer) cancelSosHold(false); });
+
+    document.querySelectorAll('.nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(item => {
+          item.classList.remove('bg-white/15', 'text-white');
+          item.classList.add('text-blue-100/80');
+        });
+        link.classList.add('bg-white/15', 'text-white');
+        link.classList.remove('text-blue-100/80');
+      });
+    });
+
+    function updateConnectionStatus() {
+      const pill = document.getElementById('connection-pill');
+      const heroPill = document.getElementById('hero-status-pill');
+      if (navigator.onLine) {
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> All systems active';
+        heroPill.textContent = 'All systems active';
+      } else {
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Offline mode';
+        heroPill.textContent = 'Offline safety active';
+      }
+    }
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+  </script>
+</body>
+</html>
