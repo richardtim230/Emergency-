@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SafeLife — Emergency Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#062863',
+              blue: '#1664FF',
+              safe: '#10B956',
+              danger: '#DC1426'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #F4F7FC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .parabola-dock {
+      background: radial-gradient(circle 34px at 50% 0, transparent 33px, #ffffff 34px);
+      filter: drop-shadow(0 -6px 18px rgba(6, 40, 99, 0.08));
+    }
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      border-top-left-radius: 50% 28px;
+      border-top-right-radius: 50% 28px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-28 lg:pb-10">
+  <div class="flex min-h-screen">
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-brand-navy text-white z-40 border-r border-white/10">
+      <div class="flex items-center gap-3 px-6 h-20 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center shadow-lg shadow-blue-900/40">
+          <i class="ph-fill ph-shield-check text-2xl text-white"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight">SafeLife</span>
+          <p class="text-[11px] text-blue-200 leading-none mt-0.5">Personal Safety</p>
+        </div>
+      </div>
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <a href="#home" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-house text-xl"></i>
+          <span>Home</span>
+        </a>
+        <a href="#map" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-map-pin text-xl"></i>
+          <span>Live Map</span>
+        </a>
+        <a href="#alerts" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-bell text-xl"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="#profile" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-semibold text-sm transition">
+          <i class="ph-fill ph-first-aid-kit text-xl"></i>
+          <span>Emergency Profile</span>
+        </a>
+        <a href="#contacts" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-users-three text-xl"></i>
+          <span>Trusted Contacts</span>
+        </a>
+        <a href="#history" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-clock-counter-clockwise text-xl"></i>
+          <span>Safety History</span>
+        </a>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/10">
+          <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center font-bold text-sm">FA</div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold truncate">Favour Adebajo</p>
+            <p class="text-xs text-emerald-300 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Profile Complete
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
+      <header class="sticky top-0 z-30 bg-white border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="back-btn" aria-label="Go back" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-brand-navy flex items-center justify-center transition">
+              <i class="ph-bold ph-arrow-left text-xl"></i>
+            </button>
+            <div>
+              <h1 class="text-lg lg:text-xl font-bold text-brand-navy leading-tight">Emergency Profile</h1>
+              <p class="hidden sm:block text-xs text-slate-500">Be prepared. In an emergency, get help fast.</p>
+            </div>
+          </div>
+          <button type="button" data-modal-target="info-modal" data-modal-toggle="info-modal" aria-label="Profile Info" class="w-10 h-10 rounded-full border-2 border-brand-blue/30 text-brand-blue hover:bg-blue-50 flex items-center justify-center transition">
+            <i class="ph-bold ph-info text-xl"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-8 space-y-6">
+        <p class="sm:hidden text-sm text-slate-600 text-center -mt-2">Be prepared. In an emergency, get help fast.</p>
+
+        <section class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/20">
+              <i class="ph-fill ph-user text-3xl sm:text-4xl"></i>
+              <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-brand-navy ring-4 ring-white flex items-center justify-center">
+                <i class="ph-bold ph-plus text-xs text-white"></i>
+              </span>
+            </div>
+            <div>
+              <h2 id="profile-name" class="text-xl font-bold text-brand-navy leading-tight">Favour Adebajo</h2>
+              <p id="profile-subtitle" class="text-sm text-slate-500 mt-0.5">Student • OAU</p>
+              <span id="profile-status-badge" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                <i class="ph-fill ph-check-circle text-sm text-brand-safe"></i>
+                Profile Complete
+              </span>
+            </div>
+          </div>
+          <button type="button" data-modal-target="edit-profile-modal" data-modal-toggle="edit-profile-modal" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-sm font-semibold transition">
+            <i class="ph-fill ph-pencil-simple text-base"></i>
+            Edit
+          </button>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section class="lg:col-span-6 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center">
+                <i class="ph-fill ph-first-aid text-lg"></i>
+              </span>
+              <h3 class="text-base font-bold text-brand-navy">Medical Information</h3>
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm divide-y divide-slate-100">
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-red-50 text-brand-danger flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-drop text-xl"></i>
+                  </span>
+                  <span class="text-sm font-medium text-slate-600">Blood Group</span>
+                </div>
+                <span id="medical-blood-group" class="text-base font-bold text-brand-navy">O+</span>
+              </div>
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-pill text-xl"></i>
+                  </span>
+                  <span class="text-sm font-medium text-slate-600">Allergies</span>
+                </div>
+                <span id="medical-allergies" class="text-sm font-bold text-brand-navy text-right">Penicillin, Nuts</span>
+              </div>
+              <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-notepad text-xl"></i>
+                  </span>
+                  <span class="text-sm font-medium text-slate-600">Key Medical Notes</span>
+                </div>
+                <span id="medical-notes" class="text-sm font-bold text-brand-navy text-right max-w-[55%]">Mild asthma (inhaler)</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 space-y-3">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center">
+                  <i class="ph-fill ph-users-three text-lg"></i>
+                </span>
+                <h3 class="text-base font-bold text-brand-navy">ICE Contacts</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 ml-10.5">People to be contacted in an emergency.</p>
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-4 space-y-3">
+              <div id="ice-contacts-list" class="divide-y divide-slate-100">
+                <div class="pb-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-sm font-bold text-slate-400 w-4">1.</span>
+                    <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0">
+                      <i class="ph-fill ph-phone text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-brand-navy truncate">Favour Adebajo</p>
+                      <p class="text-xs font-medium text-slate-500">+234 806 123 4567</p>
+                    </div>
+                  </div>
+                  <a href="tel:+2348061234567" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-xs font-bold shrink-0 transition">
+                    <i class="ph-fill ph-phone-call text-sm"></i>
+                    Call
+                  </a>
+                </div>
+                <div class="pt-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-sm font-bold text-slate-400 w-4">2.</span>
+                    <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0">
+                      <i class="ph-fill ph-phone text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-brand-navy truncate">Kehinde Ojo</p>
+                      <p class="text-xs font-medium text-slate-500">+234 808 987 6513</p>
+                    </div>
+                  </div>
+                  <a href="tel:+2348089876513" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-xs font-bold shrink-0 transition">
+                    <i class="ph-fill ph-phone-call text-sm"></i>
+                    Call
+                  </a>
+                </div>
+              </div>
+              <button type="button" data-modal-target="add-contact-modal" data-modal-toggle="add-contact-modal" class="w-full py-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-sm font-bold flex items-center justify-center gap-2 transition">
+                <i class="ph-bold ph-plus text-base"></i>
+                Add Contact
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <section class="space-y-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center">
+                <i class="ph-fill ph-eye text-lg"></i>
+              </span>
+              <h3 class="text-base font-bold text-brand-navy">Visibility</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Allow your emergency profile to be visible to trusted contacts.</p>
+          </div>
+          <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
+                <i class="ph-fill ph-shield-check text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-brand-navy">Make Profile Visible</p>
+                <p id="visibility-helper" class="text-xs text-slate-500">Your trusted contacts can view this profile.</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="visibility-toggle" class="sr-only peer" checked>
+              <div class="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all after:shadow-sm peer-checked:bg-brand-blue"></div>
+            </label>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden">
+    <div class="relative h-[74px] parabola-dock border-t border-slate-200/70 flex items-center justify-around px-2">
+      <a href="#home" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[11px] font-medium">Home</span>
+      </a>
+      <a href="#map" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-map-pin text-2xl"></i>
+        <span class="text-[11px] font-medium">Map</span>
+      </a>
+      <div class="w-14"></div>
+      <a href="#profile" class="flex flex-col items-center justify-center gap-1 w-16 text-brand-blue">
+        <i class="ph-fill ph-first-aid-kit text-2xl"></i>
+        <span class="text-[11px] font-semibold">Profile</span>
+      </a>
+      <button type="button" id="open-more-drawer" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-list text-2xl"></i>
+        <span class="text-[11px] font-medium">More</span>
+      </button>
+    </div>
+    <button type="button" id="parabola-trigger-btn" aria-label="Open Quick Actions Drawer" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-brand-blue to-brand-navy text-white shadow-xl shadow-blue-900/35 ring-4 ring-white flex items-center justify-center active:scale-95 transition">
+      <i id="parabola-trigger-icon" class="ph-fill ph-plus text-2xl transition-transform duration-300"></i>
+    </button>
+  </div>
+
+  <div id="parabola-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 opacity-0 pointer-events-none lg:hidden"></div>
+  <div id="parabola-drawer-panel" class="drawer-panel fixed inset-x-0 bottom-0 z-50 bg-white shadow-2xl px-6 pt-5 pb-8 translate-y-full lg:hidden">
+    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-4"></div>
+    <div class="text-center mb-5">
+      <h3 class="text-base font-bold text-slate-900">Quick Profile Actions</h3>
+      <p class="text-xs text-slate-500">Update medical info or share your emergency card</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mb-5">
+      <button type="button" data-modal-target="edit-profile-modal" data-modal-toggle="edit-profile-modal" onclick="closeParabolaDrawer()" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-blue-50 text-brand-blue active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blue text-white flex items-center justify-center">
+          <i class="ph-fill ph-pencil-simple text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Edit Info</span>
+      </button>
+      <button type="button" data-modal-target="add-contact-modal" data-modal-toggle="add-contact-modal" onclick="closeParabolaDrawer()" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-emerald-50 text-emerald-700 active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-safe text-white flex items-center justify-center">
+          <i class="ph-fill ph-user-plus text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Add ICE</span>
+      </button>
+      <button type="button" onclick="closeParabolaDrawer(); showToast('Profile Shared', 'Emergency card link copied for trusted contacts.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-slate-100 text-slate-800 active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-navy text-white flex items-center justify-center">
+          <i class="ph-fill ph-share-network text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Share</span>
+      </button>
+    </div>
+    <button type="button" id="close-parabola-drawer" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Close</button>
+  </div>
+
+  <div id="info-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">About Emergency Profile</h3>
+          <button type="button" data-modal-hide="info-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <p class="text-sm text-slate-600 mt-3 leading-relaxed">Your blood group, allergies, medical notes, and ICE contacts help responders and trusted contacts assist you quickly in an emergency.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-profile-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Edit Medical Profile</h3>
+          <button type="button" data-modal-hide="edit-profile-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <form id="edit-profile-form" class="mt-4 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Blood Group</label>
+            <input type="text" id="input-blood-group" value="O+" class="w-full rounded-xl border-slate-200 text-sm focus:ring-brand-blue focus:border-brand-blue">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Allergies</label>
+            <input type="text" id="input-allergies" value="Penicillin, Nuts" class="w-full rounded-xl border-slate-200 text-sm focus:ring-brand-blue focus:border-brand-blue">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Key Medical Notes</label>
+            <textarea id="input-notes" rows="2" class="w-full rounded-xl border-slate-200 text-sm focus:ring-brand-blue focus:border-brand-blue">Mild asthma (inhaler)</textarea>
+          </div>
+          <button type="submit" data-modal-hide="edit-profile-modal" class="w-full py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-bold transition">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-contact-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Add ICE Contact</h3>
+          <button type="button" data-modal-hide="add-contact-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <form id="add-contact-form" class="mt-4 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+            <input type="text" id="input-contact-name" required placeholder="e.g. Adeola Bello" class="w-full rounded-xl border-slate-200 text-sm focus:ring-brand-blue focus:border-brand-blue">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+            <input type="tel" id="input-contact-phone" required placeholder="+234 800 000 0000" class="w-full rounded-xl border-slate-200 text-sm focus:ring-brand-blue focus:border-brand-blue">
+          </div>
+          <button type="submit" data-modal-hide="add-contact-modal" class="w-full py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-bold transition">Add Contact</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-20 right-4 z-50 hidden max-w-xs bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-start gap-3">
+    <i class="ph-fill ph-check-circle text-emerald-400 text-xl shrink-0 mt-0.5"></i>
+    <div>
+      <p id="toast-title" class="text-sm font-bold"></p>
+      <p id="toast-body" class="text-xs text-slate-300 mt-0.5"></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+  <script>
+    const parabolaTrigger = document.getElementById('parabola-trigger-btn');
+    const parabolaIcon = document.getElementById('parabola-trigger-icon');
+    const openMoreBtn = document.getElementById('open-more-drawer');
+    const closeDrawerBtn = document.getElementById('close-parabola-drawer');
+    const drawerBackdrop = document.getElementById('parabola-drawer-backdrop');
+    const drawerPanel = document.getElementById('parabola-drawer-panel');
+    let isDrawerOpen = false;
+
+    function openParabolaDrawer() {
+      isDrawerOpen = true;
+      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.remove('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(45deg)';
+    }
+
+    function closeParabolaDrawer() {
+      isDrawerOpen = false;
+      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.add('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(0deg)';
+    }
+
+    parabolaTrigger.addEventListener('click', () => isDrawerOpen ? closeParabolaDrawer() : openParabolaDrawer());
+    openMoreBtn.addEventListener('click', openParabolaDrawer);
+    closeDrawerBtn.addEventListener('click', closeParabolaDrawer);
+    drawerBackdrop.addEventListener('click', closeParabolaDrawer);
+
+    let toastTimer;
+    function showToast(title, body) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (window.history.length > 1) window.history.back();
+    });
+
+    document.getElementById('visibility-toggle').addEventListener('change', (e) => {
+      const helper = document.getElementById('visibility-helper');
+      if (e.target.checked) {
+        helper.textContent = 'Your trusted contacts can view this profile.';
+        showToast('Visibility Enabled', 'Trusted contacts can view your emergency profile.');
+      } else {
+        helper.textContent = 'Your emergency profile is currently hidden.';
+        showToast('Visibility Disabled', 'Your profile is hidden from trusted contacts.');
+      }
+    });
+
+    document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('medical-blood-group').textContent = document.getElementById('input-blood-group').value.trim() || '—';
+      document.getElementById('medical-allergies').textContent = document.getElementById('input-allergies').value.trim() || 'None';
+      document.getElementById('medical-notes').textContent = document.getElementById('input-notes').value.trim() || 'None';
+      showToast('Profile Updated', 'Medical information saved.');
+    });
+
+    document.getElementById('add-contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('input-contact-name').value.trim();
+      const phone = document.getElementById('input-contact-phone').value.trim();
+      if (!name || !phone) return;
+      const list = document.getElementById('ice-contacts-list');
+      const index = list.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'pt-3 flex items-center justify-between gap-3';
+      row.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="text-sm font-bold text-slate-400 w-4">${index}.</span>
+          <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center shrink-0">
+            <i class="ph-fill ph-phone text-lg"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-brand-navy truncate">${name}</p>
+            <p class="text-xs font-medium text-slate-500">${phone}</p>
+          </div>
+        </div>
+        <a href="tel:${phone.replace(/\s+/g, '')}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-xs font-bold shrink-0 transition">
+          <i class="ph-fill ph-phone-call text-sm"></i>
+          Call
+        </a>
+      `;
+      list.appendChild(row);
+      e.target.reset();
+      showToast('Contact Added', `${name} added to ICE contacts.`);
+    });
+
+    window.SafeLifeProfile = {
+      setProfile({ name, subtitle, bloodGroup, allergies, notes, visible }) {
+        if (name) document.getElementById('profile-name').textContent = name;
+        if (subtitle) document.getElementById('profile-subtitle').textContent = subtitle;
+        if (bloodGroup) document.getElementById('medical-blood-group').textContent = bloodGroup;
+        if (allergies) document.getElementById('medical-allergies').textContent = allergies;
+        if (notes) document.getElementById('medical-notes').textContent = notes;
+        if (typeof visible === 'boolean') document.getElementById('visibility-toggle').checked = visible;
+      }
+    };
+  </script>
+</body>
+</html>
