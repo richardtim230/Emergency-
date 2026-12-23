@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settings</title>
+<script>
+  // Apply saved theme before paint (prevents a light flash in dark mode)
+  (()=>{const t=localStorage.getItem('theme')||'system';
+  document.documentElement.classList.toggle('dark',t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { darkMode: 'class', theme: { extend: {
+    fontFamily: { sans: ['Figtree','system-ui','sans-serif'] },
+    colors: { brand: { 50:'#eef4ff', 100:'#dce8ff', 500:'#1f6bff', 600:'#0b57e6', 700:'#0846b8' } }
+  } } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.2/flowbite.min.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style type="text/tailwindcss">
+  @layer components {
+    .card   { @apply rounded-[20px] border border-slate-200 bg-white shadow-sm dark:border-slate-700/70 dark:bg-slate-800/70; }
+    .row    { @apply flex items-center gap-4 px-4 py-3.5 transition-colors sm:px-5; }
+    a.row:hover, button.row:hover { @apply bg-slate-50 dark:bg-slate-700/40; }
+    .chip   { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-xl text-brand-600 dark:bg-brand-600/20 dark:text-blue-300; }
+    .btn    { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 disabled:opacity-60; }
+    .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700; }
+    .btn-soft    { @apply bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-600/20 dark:text-blue-200; }
+    .btn-ghost   { @apply border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700; }
+    .field  { @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-slate-600 dark:bg-slate-700 dark:text-white; }
+    .toggle { @apply relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/30 dark:bg-slate-600 after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow after:transition after:content-[''] peer-checked:after:translate-x-5; }
+    .seg    { @apply inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-700; }
+    .seg-btn{ @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition aria-pressed:bg-white aria-pressed:text-brand-700 aria-pressed:shadow-sm dark:text-slate-300 dark:aria-pressed:bg-slate-900 dark:aria-pressed:text-blue-300; }
+    .badge  { @apply inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-600/20 dark:text-blue-200; }
+    .nav-link { @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/50; }
+    .nav-link[aria-current="page"] { @apply bg-brand-50 font-semibold text-brand-700 dark:bg-brand-600/20 dark:text-blue-200; }
+  }
+  /* Bottom drawer: the top edge rises to a parabola-like arch in the middle */
+  .arch { border-radius: 50% 50% 0 0 / 64px 64px 0 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100">
+
+<!-- Desktop sidebar -->
+<aside class="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-slate-200 bg-white p-5 dark:border-slate-700/70 dark:bg-slate-800/40 lg:flex" aria-label="Primary">
+  <div class="flex items-center gap-3 px-2 pb-6">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-xl text-white"><i class="ph-fill ph-shield-check"></i></span>
+    <span class="text-lg font-extrabold tracking-tight" data-app-name></span>
+  </div>
+  <nav id="sideNav" class="space-y-1"></nav>
+  <div class="card mt-auto flex items-center gap-3 p-3">
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white" data-avatar></span>
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-sm font-semibold" data-name></p>
+      <p class="truncate text-xs text-slate-500 dark:text-slate-400" data-email></p>
+    </div>
+    <button class="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" data-open="logout" aria-label="Log out"><i class="ph ph-sign-out text-lg"></i></button>
+  </div>
+</aside>
+
+<!-- Mobile navbar -->
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/85 lg:hidden">
+  <div class="flex h-14 items-center justify-between px-3">
+    <button class="grid h-10 w-10 place-items-center rounded-xl text-xl text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800" onclick="history.back()" aria-label="Go back"><i class="ph ph-arrow-left"></i></button>
+    <h1 class="text-lg font-bold">Settings</h1>
+    <a id="infoLink" class="grid h-10 w-10 place-items-center rounded-xl text-xl text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800" aria-label="Help and information"><i class="ph ph-info"></i></a>
+  </div>
+</header>
+
+<main class="lg:pl-72">
+  <div class="mx-auto max-w-3xl px-4 pb-32 pt-6 lg:pb-12 lg:pt-10">
+    <div class="mb-6">
+      <h1 class="hidden text-3xl font-extrabold tracking-tight lg:block">Settings</h1>
+      <p class="text-slate-500 dark:text-slate-400 lg:mt-1">Customize your app experience and preferences.</p>
+    </div>
+
+    <!-- Profile -->
+    <section class="card flex flex-wrap items-center gap-4 p-4 sm:p-5" aria-label="Profile">
+      <span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-600 text-xl font-bold text-white" data-avatar></span>
+      <div class="min-w-0 flex-1 basis-40">
+        <p class="truncate text-lg font-bold" data-name></p>
+        <p class="truncate text-sm text-slate-500 dark:text-slate-400" data-email></p>
+      </div>
+      <button class="btn btn-soft w-full sm:w-auto" data-open="profile"><i class="ph ph-pencil-simple text-base"></i> Edit profile</button>
+    </section>
+
+    <div id="sections" class="mt-8 space-y-8"></div>
+
+    <button class="btn btn-soft mt-8 w-full py-4 text-base" data-open="logout"><i class="ph ph-sign-out text-xl"></i> Log out</button>
+  </div>
+</main>
+
+<!-- Mobile bottom toolbar -->
+<nav id="bottomNav" class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-end border-t border-slate-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/95 lg:hidden" aria-label="Primary"></nav>
+
+<!-- Arched quick-actions drawer (mobile) -->
+<div id="quickDrawer" class="arch fixed inset-x-0 bottom-0 z-50 w-full translate-y-full bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-16 shadow-2xl transition-transform dark:bg-slate-800" tabindex="-1" aria-label="Quick actions">
+  <span class="absolute left-1/2 top-4 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+  <h2 class="mb-4 text-center text-lg font-bold">Quick actions</h2>
+  <div class="grid grid-cols-2 gap-3" id="quickGrid"></div>
+  <button class="btn btn-ghost mt-4 w-full" data-close="drawer">Close</button>
+</div>
+
+<!-- Edit profile modal -->
+<div id="profileModal" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4">
+  <form id="profileForm" class="card relative w-full max-w-md p-6">
+    <h2 class="text-xl font-bold">Edit profile</h2>
+    <p class="mb-5 mt-1 text-sm text-slate-500 dark:text-slate-400">Update the name and email shown on your account.</p>
+    <label class="mb-1.5 block text-sm font-semibold" for="pfName">Full name</label>
+    <input id="pfName" name="name" class="field mb-4" required autocomplete="name">
+    <label class="mb-1.5 block text-sm font-semibold" for="pfEmail">Email address</label>
+    <input id="pfEmail" name="email" type="email" class="field" required autocomplete="email">
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" class="btn btn-ghost" data-close="profile">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="pfSave">Save changes</button>
+    </div>
+  </form>
+</div>
+
+<!-- Log out modal -->
+<div id="logoutModal" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4">
+  <div class="card relative w-full max-w-sm p-6 text-center">
+    <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-3xl text-brand-600 dark:bg-brand-600/20"><i class="ph ph-sign-out"></i></span>
+    <h2 class="text-xl font-bold">Log out of your account?</h2>
+    <p class="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">You will need to sign in again to use safety features.</p>
+    <div class="flex gap-3">
+      <button class="btn btn-ghost flex-1" data-close="logout">Stay signed in</button>
+      <button class="btn btn-primary flex-1" id="confirmLogout">Log out</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+   CONFIG — point these at your backend. Everything else reads from here.
+   ====================================================================== */
+const CONFIG = {
+  appName: 'Safeguard',
+  apiBase: '/api',
+  tokenKey: 'token',                     // same localStorage key as the rest of your dashboard
+  endpoints: {
+    settings: '/settings',               // GET -> { settings:{...}, profile:{name,email}, version }; PATCH -> { key: value }
+    profile:  '/profile',                // PUT  -> { name, email }
+    logout:   '/auth/logout',            // POST
+    version:  '/app/version'             // GET  -> { updateAvailable: boolean, latest: '1.0.0' }
+  },
+  routes: {
+    home: '/', contacts: '/trusted-contacts', alerts: '/alerts', settings: '/settings',
+    notifications: '/settings/notifications', privacy: '/settings/privacy',
+    terms: '/terms', policy: '/privacy-policy', help: '/help', login: '/login'
+  },
+  version: '1.0.0'
+};
+// Opened from a file or with ?demo, requests are simulated so the UI can be previewed without a server.
+const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+
+const state = {
+  profile: { name: 'Favour Adebajo', email: 'favour.adebajo@example.com' },
+  settings: { theme: localStorage.getItem('theme') || 'system', language: 'en', location: true, safetyAlerts: true }
+};
+
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const initials = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+async function api(path, { method = 'GET', body } = {}) {
+  if (DEMO) { await new Promise(r => setTimeout(r, 250)); return {}; }
+  const token = localStorage.getItem(CONFIG.tokenKey);
+  const res = await fetch(CONFIG.apiBase + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  return data;
+}
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  const icon = type === 'error' ? 'ph-warning-circle text-red-500' : 'ph-check-circle text-emerald-500';
+  el.className = 'pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium shadow-lg dark:border-slate-600 dark:bg-slate-800';
+  el.innerHTML = `<i class="ph-fill ${icon} text-xl"></i><span>${esc(msg)}</span>`;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* ---------- Navigation (sidebar + bottom toolbar share one list) ---------- */
+const NAV = [
+  { id: 'home',     icon: 'ph-house',        label: 'Home' },
+  { id: 'contacts', icon: 'ph-users-three',  label: 'Contacts' },
+  { id: 'alerts',   icon: 'ph-bell-ringing', label: 'Alerts' },
+  { id: 'settings', icon: 'ph-gear-six',     label: 'Settings' },
+  { id: 'help',     icon: 'ph-lifebuoy',     label: 'Help', sideOnly: true }
+];
+const CURRENT = 'settings';
+
+function renderNav() {
+  $('#sideNav').innerHTML = NAV.map(n =>
+    `<a class="nav-link" href="${CONFIG.routes[n.id]}" ${n.id === CURRENT ? 'aria-current="page"' : ''}>
+       <i class="ph ${n.id === CURRENT ? 'ph-fill' : ''} ${n.icon} text-xl"></i>${n.label}</a>`).join('');
+
+  const item = n => `<a href="${CONFIG.routes[n.id]}" class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${n.id === CURRENT ? 'text-brand-600 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400'}" ${n.id === CURRENT ? 'aria-current="page"' : ''}>
+      <i class="ph ${n.id === CURRENT ? 'ph-fill' : ''} ${n.icon} text-[22px]"></i>${n.label}</a>`;
+  const [home, contacts, alerts, settings] = NAV;
+  $('#bottomNav').innerHTML = item(home) + item(contacts) +
+    `<div class="flex justify-center"><button data-open="drawer" aria-label="Quick actions" class="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-2xl text-white shadow-lg ring-4 ring-slate-50 transition hover:bg-brand-700 focus:outline-none focus-visible:ring-brand-500/40 dark:ring-slate-900"><i class="ph-fill ph-shield-check"></i></button></div>` +
+    item(alerts) + item(settings);
+
+  $('#infoLink').href = CONFIG.routes.help;
+  $('#quickGrid').innerHTML = [
+    ['ph-users-three', 'Trusted contacts', 'Manage who is notified', CONFIG.routes.contacts],
+    ['ph-share-network', 'Share location', 'Send where you are', null],
+    ['ph-bell-ringing', 'Safety alerts', 'View recent alerts', CONFIG.routes.alerts],
+    ['ph-headset', 'Help & support', 'Get help or contact us', CONFIG.routes.help]
+  ].map(([i, t, d, href]) => `<${href ? `a href="${href}"` : 'button type="button" id="shareLoc"'} class="card flex flex-col items-start gap-2 p-4 text-left transition hover:border-brand-500">
+      <span class="chip"><i class="ph ${i}"></i></span><span class="font-semibold leading-tight">${t}</span>
+      <span class="text-xs text-slate-500 dark:text-slate-400">${d}</span></${href ? 'a' : 'button'}>`).join('');
+}
+
+/* ---------- Settings schema: one place to add, remove or reorder rows ---------- */
+const SECTIONS = [
+  { title: 'App preferences', icon: 'ph-gear-six', rows: [
+    { id: 'notifications', icon: 'ph-bell', t: 'Notifications', d: 'Manage alerts and notifications.', type: 'link', route: 'notifications' },
+    { id: 'privacy', icon: 'ph-shield-check', t: 'Privacy settings', d: 'Control your data and privacy.', type: 'link', route: 'privacy' },
+    { id: 'theme', icon: 'ph-palette', t: 'Appearance', d: 'Switch between light and dark mode.', type: 'theme' },
+    { id: 'language', icon: 'ph-globe', t: 'Language', d: 'Choose your preferred language.', type: 'select',
+      options: [['en', 'English'], ['fr', 'Français'], ['yo', 'Yorùbá'], ['ha', 'Hausa'], ['ig', 'Igbo']] }
+  ]},
+  { title: 'Safety settings', icon: 'ph-shield-check', rows: [
+    { id: 'location', icon: 'ph-map-pin', t: 'Location services', d: 'Allow location for safety features.', type: 'toggle' },
+    { id: 'safetyAlerts', icon: 'ph-siren', t: 'Safety alerts', d: 'Receive emergency and safety alerts.', type: 'toggle' },
+    { id: 'contacts', icon: 'ph-users-three', t: 'Trusted contacts', d: 'Manage your trusted contacts.', type: 'link', route: 'contacts' }
+  ]},
+  { title: 'About', icon: 'ph-info', rows: [
+    { id: 'version', icon: 'ph-info', t: 'App version', d: 'v' + CONFIG.version, type: 'version' },
+    { id: 'terms', icon: 'ph-file-text', t: 'Terms of service', d: 'Read our terms of service.', type: 'link', route: 'terms' },
+    { id: 'policy', icon: 'ph-shield-check', t: 'Privacy policy', d: 'Read our privacy policy.', type: 'link', route: 'policy' },
+    { id: 'help', icon: 'ph-headset', t: 'Help & support', d: 'Get help or contact support.', type: 'link', route: 'help' }
+  ]}
+];
+
+function rowHTML(r) {
+  const head = `<span class="chip"><i class="ph ${r.icon}"></i></span>
+    <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">${r.t}</span>
+    <span class="mt-0.5 block text-sm text-slate-500 dark:text-slate-400">${r.d}</span></span>`;
+  switch (r.type) {
+    case 'link':
+      return `<a class="row" href="${CONFIG.routes[r.route]}">${head}<i class="ph ph-caret-right text-lg text-slate-400"></i></a>`;
+    case 'toggle':
+      return `<label class="row cursor-pointer">${head}<input type="checkbox" class="peer sr-only" data-key="${r.id}" role="switch"><span class="toggle"></span></label>`;
+    case 'theme':
+      return `<div class="row">${head}<div class="seg" role="group" aria-label="Theme">${
+        [['light', 'ph-sun', 'Light'], ['dark', 'ph-moon', 'Dark'], ['system', 'ph-desktop', 'Auto']]
+          .map(([v, i, l]) => `<button type="button" class="seg-btn" data-theme="${v}" aria-pressed="false" aria-label="${l}"><i class="ph ${i} text-sm"></i><span class="hidden sm:inline">${l}</span></button>`).join('')}</div></div>`;
+    case 'select':
+      return `<div class="row">${head}<select class="field !w-auto !py-2 pr-9" data-key="${r.id}" aria-label="${r.t}">${
+        r.options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>`;
+    case 'version':
+      return `<div class="row">${head}<span id="verBadge" class="badge"><i class="ph ph-check"></i>Up to date</span>
+        <button id="btnCheck" class="btn btn-ghost !px-3 !py-1.5 text-xs">Check</button></div>`;
+  }
+}
+
+function renderSections() {
+  $('#sections').innerHTML = SECTIONS.map(s => `<section aria-label="${s.title}">
+    <h2 class="mb-3 flex items-center gap-2.5 px-1 text-base font-bold"><i class="ph-fill ${s.icon} text-xl text-brand-600 dark:text-blue-300"></i>${s.title}</h2>
+    <div class="card divide-y divide-slate-100 overflow-hidden dark:divide-slate-700/60">${s.rows.map(rowHTML).join('')}</div></section>`).join('');
+  syncControls();
+}
+
+function syncControls() {
+  const s = state.settings;
+  $$('input[data-key]').forEach(i => { i.checked = !!s[i.dataset.key]; });
+  $$('select[data-key]').forEach(i => { i.value = s[i.dataset.key]; });
+  $$('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === s.theme)));
+}
+
+function renderProfile() {
+  const { name, email } = state.profile;
+  $$('[data-name]').forEach(e => e.textContent = name);
+  $$('[data-email]').forEach(e => e.textContent = email);
+  $$('[data-avatar]').forEach(e => e.textContent = initials(name));
+  $$('[data-app-name]').forEach(e => e.textContent = CONFIG.appName);
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  localStorage.setItem('theme', t);
+  document.documentElement.classList.toggle('dark', t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => state.settings.theme === 'system' && applyTheme('system'));
+
+/* ---------- Saving (optimistic update, rolls back if the server rejects it) ---------- */
+async function saveSetting(key, value) {
+  const prev = state.settings[key];
+  state.settings[key] = value;
+  if (key === 'theme') applyTheme(value);
+  syncControls();
+  try {
+    await api(CONFIG.endpoints.settings, { method: 'PATCH', body: { [key]: value } });
+    toast('Settings saved');
+  } catch (err) {
+    state.settings[key] = prev;
+    if (key === 'theme') applyTheme(prev);
+    syncControls();
+    toast(err.message || 'Could not save this setting. Try again.', 'error');
+  }
+}
+
+function askLocationPermission() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(true);
+    navigator.geolocation.getCurrentPosition(() => resolve(true), () => resolve(false), { timeout: 8000 });
+  });
+}
+
+/* ---------- Events ---------- */
+$('#sections').addEventListener('change', async e => {
+  const el = e.target.closest('[data-key]');
+  if (!el) return;
+  const key = el.dataset.key;
+  const value = el.type === 'checkbox' ? el.checked : el.value;
+  if (key === 'location' && value && !(await askLocationPermission())) {
+    el.checked = false;
+    return toast('Location permission is blocked. Allow it in your browser settings.', 'error');
+  }
+  saveSetting(key, value);
+});
+$('#sections').addEventListener('click', e => {
+  const t = e.target.closest('[data-theme]');
+  if (t) saveSetting('theme', t.dataset.theme);
+  if (e.target.closest('#btnCheck')) checkForUpdate();
+});
+
+async function checkForUpdate() {
+  const btn = $('#btnCheck'), badge = $('#verBadge');
+  btn.disabled = true; btn.textContent = 'Checking…';
+  try {
+    const d = await api(CONFIG.endpoints.version);
+    const outdated = !!d.updateAvailable;
+    badge.className = 'badge' + (outdated ? ' !bg-amber-100 !text-amber-800' : '');
+    badge.innerHTML = outdated ? `<i class="ph ph-arrow-circle-up"></i>Update available${d.latest ? ' (v' + esc(d.latest) + ')' : ''}` : '<i class="ph ph-check"></i>Up to date';
+  } catch (err) { toast('Could not check for updates.', 'error'); }
+  btn.disabled = false; btn.textContent = 'Check';
+}
+
+/* Modals and drawer use Flowbite's components */
+let modals = {}, drawer;
+function initOverlays() {
+  const opts = { backdropClasses: 'bg-slate-900/60 backdrop-blur-sm fixed inset-0 z-40', closable: true };
+  modals.profile = new Modal($('#profileModal'), opts);
+  modals.logout = new Modal($('#logoutModal'), opts);
+  drawer = new Drawer($('#quickDrawer'), { placement: 'bottom', backdrop: true, bodyScrolling: false,
+    backdropClasses: 'bg-slate-900/50 fixed inset-0 z-30' });
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  if (o) {
+    const k = o.dataset.open;
+    if (k === 'drawer') drawer.show();
+    else {
+      if (k === 'profile') { $('#pfName').value = state.profile.name; $('#pfEmail').value = state.profile.email; }
+      modals[k].show();
+    }
+  }
+  const c = e.target.closest('[data-close]');
+  if (c) (c.dataset.close === 'drawer' ? drawer : modals[c.dataset.close]).hide();
+  if (e.target.closest('#shareLoc')) shareLocation();
+});
+
+async function shareLocation() {
+  drawer.hide();
+  if (!navigator.geolocation) return toast('Location is not supported on this device.', 'error');
+  navigator.geolocation.getCurrentPosition(async p => {
+    const url = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'My location', url });
+      else { await navigator.clipboard.writeText(url); toast('Location link copied'); }
+    } catch (_) { /* share sheet dismissed */ }
+  }, () => toast('Could not get your location. Check your permissions.', 'error'), { timeout: 8000 });
+}
+
+$('#profileForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { name: $('#pfName').value.trim(), email: $('#pfEmail').value.trim() };
+  const btn = $('#pfSave'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await api(CONFIG.endpoints.profile, { method: 'PUT', body });
+    state.profile = body; renderProfile(); modals.profile.hide(); toast('Profile updated');
+  } catch (err) { toast(err.message || 'Could not update your profile.', 'error'); }
+  btn.disabled = false; btn.textContent = 'Save changes';
+});
+
+$('#confirmLogout').addEventListener('click', async () => {
+  try { await api(CONFIG.endpoints.logout, { method: 'POST' }); } catch (_) { /* sign out locally regardless */ }
+  localStorage.removeItem(CONFIG.tokenKey);
+  modals.logout.hide();
+  if (DEMO) return toast('Logged out (demo mode)');
+  location.href = CONFIG.routes.login;
+});
+
+/* ---------- Boot ---------- */
+async function loadSettings() {
+  try {
+    const d = await api(CONFIG.endpoints.settings);
+    // Adjust this mapping if your API returns a different shape.
+    Object.assign(state.settings, d.settings || {});
+    if (d.profile || d.user) state.profile = { ...state.profile, ...(d.profile || d.user) };
+    applyTheme(state.settings.theme);
+    renderProfile(); syncControls();
+  } catch (err) { toast('Could not load your saved settings.', 'error'); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderNav(); renderSections(); renderProfile(); initOverlays(); loadSettings();
+});
+</script>
+</body>
+</html>
