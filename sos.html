@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOS</title>
+<script>
+  (()=>{const t=localStorage.getItem('theme')||'system';
+  document.documentElement.classList.toggle('dark',t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { darkMode: 'class', theme: { extend: {
+    fontFamily: { sans: ['Figtree','system-ui','sans-serif'] },
+    colors: { brand: { 50:'#eef4ff', 100:'#dce8ff', 500:'#1f6bff', 600:'#0b57e6', 700:'#0846b8' },
+              sos: { 50:'#fff1f2', 100:'#ffe0e3', 500:'#f0283c', 600:'#dc1228', 700:'#b80e20' } }
+  } } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.2/flowbite.min.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style type="text/tailwindcss">
+  @layer components {
+    .card   { @apply rounded-[20px] border border-slate-200 bg-white shadow-sm dark:border-slate-700/70 dark:bg-slate-800/70; }
+    .chip   { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-xl text-brand-600 dark:bg-brand-600/20 dark:text-blue-300; }
+    .btn    { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 disabled:opacity-60; }
+    .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700; }
+    .btn-soft    { @apply bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-600/20 dark:text-blue-200; }
+    .btn-ghost   { @apply border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700; }
+    .toggle { @apply relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/30 dark:bg-slate-600 after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow after:transition after:content-[''] peer-checked:after:translate-x-5; }
+    .nav-link { @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/50; }
+    .nav-link[aria-current="page"] { @apply bg-brand-50 font-semibold text-brand-700 dark:bg-brand-600/20 dark:text-blue-200; }
+  }
+  .arch { border-radius: 50% 50% 0 0 / 64px 64px 0 0; }
+  .sos-btn { background: radial-gradient(circle at 50% 30%, #ff4a5c, #e0112a 55%, #b80e20); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .sos-btn:active, .sos-btn.holding { transform: scale(.96); }
+  .pulse { animation: pulse 2.4s ease-out infinite; }
+  .pulse.d2 { animation-delay: .8s; } .pulse.d3 { animation-delay: 1.6s; }
+  @keyframes pulse { 0% { transform: scale(.72); opacity: .55; } 100% { transform: scale(1.12); opacity: 0; } }
+  .quiet .pulse { animation: none; opacity: .12; transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .pulse { opacity: .15; } }
+</style>
+</head>
+
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100">
+
+<!-- Desktop sidebar -->
+<aside class="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-slate-200 bg-white p-5 dark:border-slate-700/70 dark:bg-slate-800/40 lg:flex" aria-label="Primary">
+  <div class="flex items-center gap-3 px-2 pb-6">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-xl text-white"><i class="ph-fill ph-shield-check"></i></span>
+    <span class="text-lg font-extrabold tracking-tight" data-app-name></span>
+  </div>
+  <nav id="sideNav" class="space-y-1"></nav>
+  <a id="accountLink" class="card mt-auto flex items-center gap-3 p-3 transition hover:border-brand-500">
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white" data-avatar></span>
+    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold" data-name></span><span class="block truncate text-xs text-slate-500 dark:text-slate-400" data-email></span></span>
+    <i class="ph ph-gear-six text-lg text-slate-400"></i>
+  </a>
+</aside>
+
+<!-- Mobile navbar -->
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/85 lg:hidden">
+  <div class="flex h-14 items-center justify-between px-3">
+    <button class="grid h-10 w-10 place-items-center rounded-xl text-xl text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800" onclick="history.back()" aria-label="Go back"><i class="ph ph-arrow-left"></i></button>
+    <h1 class="text-lg font-bold">SOS</h1>
+    <a id="infoLink" class="grid h-10 w-10 place-items-center rounded-xl text-xl text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800" aria-label="Help and information"><i class="ph ph-info"></i></a>
+  </div>
+</header>
+
+<main class="lg:pl-72">
+  <div class="mx-auto max-w-5xl px-4 pb-32 pt-6 lg:pb-12 lg:pt-10">
+    <div class="mb-6 hidden lg:block">
+      <h1 class="text-3xl font-extrabold tracking-tight">SOS activation</h1>
+      <p class="mt-1 text-slate-500 dark:text-slate-400">Send an emergency alert to your trusted contacts in seconds.</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+
+      <!-- Activation panel -->
+      <section class="card flex flex-col items-center px-4 py-8 sm:px-8" aria-label="Activate SOS">
+        <div id="stage" class="relative grid aspect-square w-[min(78vw,340px)] place-items-center">
+          <span class="pulse absolute inset-0 rounded-full bg-sos-500/25"></span>
+          <span class="pulse d2 absolute inset-0 rounded-full bg-sos-500/20"></span>
+          <span class="pulse d3 absolute inset-0 rounded-full bg-sos-500/15"></span>
+          <svg class="absolute inset-[9%] -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="47" fill="none" stroke-width="2.5" class="stroke-sos-100 dark:stroke-sos-700/40"/>
+            <circle id="ring" cx="50" cy="50" r="47" fill="none" stroke-width="3.5" stroke-linecap="round" class="stroke-white" stroke-dasharray="295.3" stroke-dashoffset="295.3"/>
+          </svg>
+          <button id="sosBtn" type="button" class="sos-btn relative grid h-[68%] w-[68%] place-items-center rounded-full text-white shadow-[0_18px_40px_-8px_rgba(220,18,40,.55)] ring-[6px] ring-white transition-transform focus:outline-none focus-visible:ring-sos-600/40 dark:ring-slate-800" aria-describedby="sosHint">
+            <span class="flex flex-col items-center gap-1"><i id="sosIcon" class="ph-fill ph-warning text-6xl sm:text-7xl"></i><span id="sosLabel" class="text-5xl font-extrabold tracking-tight sm:text-6xl">SOS</span></span>
+          </button>
+        </div>
+
+        <h2 class="mt-6 text-center text-2xl font-extrabold tracking-tight">Press and hold for 3 seconds</h2>
+        <p id="sosHint" class="mt-1 text-center text-slate-500 dark:text-slate-400">to send an emergency alert</p>
+
+        <div id="holdPill" class="relative mt-6 w-full max-w-md overflow-hidden rounded-2xl bg-sos-50 dark:bg-sos-700/20" role="status" aria-live="polite">
+          <div id="holdFill" class="absolute inset-y-0 left-0 w-0 bg-sos-100 dark:bg-sos-700/40"></div>
+          <div class="relative flex items-center justify-center gap-3 px-4 py-4 font-bold text-slate-800 dark:text-slate-100">
+            <i id="pillIcon" class="ph ph-timer text-2xl"></i><span id="pillText">Hold for 3 seconds</span>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div id="result" class="mt-5 hidden w-full max-w-md rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-100" role="alert">
+          <p class="flex items-center gap-2 font-bold"><i class="ph-fill ph-check-circle text-xl"></i><span id="resultTitle">Alert sent</span></p>
+          <p id="resultText" class="mt-1 text-sm"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="cancelAlert" class="btn btn-ghost !bg-white/60 dark:!bg-transparent">I'm safe, cancel alert</button>
+            <a id="callBtn" class="btn btn-primary"><i class="ph ph-phone"></i> Call emergency number</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right column -->
+      <div class="space-y-6">
+        <section class="card flex items-start gap-4 !border-brand-100 !bg-brand-50 p-5 dark:!border-brand-600/30 dark:!bg-brand-600/10">
+          <span class="chip !bg-white dark:!bg-slate-800"><i class="ph-fill ph-shield-check"></i></span>
+          <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-4">
+            <span class="min-w-0 flex-1">
+              <span class="block text-lg font-bold">Discreet SOS</span>
+              <span class="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">Send an alert silently, without making a sound or vibrating.</span>
+            </span>
+            <input id="discreet" type="checkbox" class="peer sr-only" role="switch"><span class="toggle mt-0.5"></span>
+          </label>
+        </section>
+
+        <section class="card p-5 sm:p-6" aria-labelledby="whatH">
+          <h2 id="whatH" class="mb-5 text-lg font-bold">What happens?</h2>
+          <ol class="space-y-5">
+            <li class="flex gap-4"><span class="chip"><i class="ph-fill ph-map-pin"></i></span><div><p class="font-semibold">Your location is shared</p><p class="text-sm text-slate-500 dark:text-slate-400">Your live position is sent with the alert so people can find you.</p></div></li>
+            <li class="flex gap-4"><span class="chip"><i class="ph-fill ph-users-three"></i></span><div><p class="font-semibold">Trusted contacts are notified</p><p class="text-sm text-slate-500 dark:text-slate-400">Everyone on your trusted contacts list gets the alert right away.</p></div></li>
+            <li class="flex gap-4"><span class="chip"><i class="ph-fill ph-first-aid-kit"></i></span><div><p class="font-semibold">Help can be dispatched</p><p class="text-sm text-slate-500 dark:text-slate-400">Emergency responders can be contacted if your alert is not cancelled.</p></div></li>
+          </ol>
+        </section>
+
+        <p class="flex items-start gap-2 px-1 text-sm text-slate-500 dark:text-slate-400"><i class="ph ph-info mt-0.5 text-base"></i>Sent by mistake? You can cancel the alert right after it is sent.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Mobile bottom toolbar -->
+<nav id="bottomNav" class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-end border-t border-slate-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/95 lg:hidden" aria-label="Primary"></nav>
+
+<!-- Arched quick-actions drawer (mobile) -->
+<div id="quickDrawer" class="arch fixed inset-x-0 bottom-0 z-50 w-full translate-y-full bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-16 shadow-2xl transition-transform dark:bg-slate-800" tabindex="-1" aria-label="Quick actions">
+  <span class="absolute left-1/2 top-4 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+  <h2 class="mb-4 text-center text-lg font-bold">Quick actions</h2>
+  <div class="grid grid-cols-2 gap-3" id="quickGrid"></div>
+  <button class="btn btn-ghost mt-4 w-full" id="closeDrawer">Close</button>
+</div>
+
+<div id="toasts" class="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+   CONFIG — point these at your backend.
+   ====================================================================== */
+const CONFIG = {
+  appName: 'Safeguard',
+  apiBase: '/api',
+  tokenKey: 'token',
+  holdMs: 3000,                          // how long the button must be held
+  emergencyNumber: '112',                // shown in the "Call" button
+  endpoints: {
+    sos:      '/sos',                    // POST -> { discreet, location:{lat,lng,accuracy}|null, triggeredAt } returns { id }
+    cancel:   '/sos/cancel',             // POST -> { id }
+    settings: '/settings',               // PATCH -> { discreetSOS: boolean }
+    profile:  '/profile'                 // GET  -> { name, email }
+  },
+  routes: { home: '/', contacts: '/trusted-contacts', alerts: '/alerts', settings: '/settings', sos: '/sos', help: '/help' }
+};
+// Opened from a file or with ?demo, requests are simulated so the UI can be previewed without a server.
+const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+
+const state = { profile: { name: 'Favour Adebajo', email: 'favour.adebajo@example.com' }, discreet: localStorage.getItem('discreetSOS') === '1', alertId: null };
+
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const initials = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+async function api(path, { method = 'GET', body } = {}) {
+  if (DEMO) { await new Promise(r => setTimeout(r, 700)); return { id: 'demo-' + Date.now() }; }
+  const token = localStorage.getItem(CONFIG.tokenKey);
+  const res = await fetch(CONFIG.apiBase + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  return data;
+}
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  const icon = type === 'error' ? 'ph-warning-circle text-red-500' : 'ph-check-circle text-emerald-500';
+  el.className = 'pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium shadow-lg dark:border-slate-600 dark:bg-slate-800';
+  el.innerHTML = `<i class="ph-fill ${icon} text-xl"></i><span>${esc(msg)}</span>`;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* ---------- Navigation (shared with the Settings page) ---------- */
+const NAV = [
+  { id: 'home', icon: 'ph-house', label: 'Home' },
+  { id: 'sos', icon: 'ph-siren', label: 'SOS', sideOnly: true },
+  { id: 'contacts', icon: 'ph-users-three', label: 'Contacts' },
+  { id: 'alerts', icon: 'ph-bell-ringing', label: 'Alerts' },
+  { id: 'settings', icon: 'ph-gear-six', label: 'Settings' }
+];
+const CURRENT = 'sos';
+
+function renderNav() {
+  $('#sideNav').innerHTML = NAV.map(n =>
+    `<a class="nav-link" href="${CONFIG.routes[n.id]}" ${n.id === CURRENT ? 'aria-current="page"' : ''}>
+      <i class="ph ${n.id === CURRENT ? 'ph-fill' : ''} ${n.icon} text-xl"></i>${n.label}</a>`).join('');
+  const item = n => `<a href="${CONFIG.routes[n.id]}" class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400"><i class="ph ${n.icon} text-[22px]"></i>${n.label}</a>`;
+  const [home, , contacts, alerts, settings] = NAV;
+  $('#bottomNav').innerHTML = item(home) + item(contacts) +
+    `<div class="flex justify-center"><button id="openDrawer" aria-label="Quick actions" class="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-sos-600 text-2xl text-white shadow-lg ring-4 ring-slate-50 transition hover:bg-sos-700 focus:outline-none focus-visible:ring-sos-500/40 dark:ring-slate-900"><i class="ph-fill ph-siren"></i></button></div>` +
+    item(alerts) + item(settings);
+  $('#infoLink').href = CONFIG.routes.help;
+  $('#accountLink').href = CONFIG.routes.settings;
+  $('#callBtn').href = 'tel:' + CONFIG.emergencyNumber;
+  $('#quickGrid').innerHTML = [
+    ['ph-phone-call', 'Call ' + CONFIG.emergencyNumber, 'Reach emergency services', 'tel:' + CONFIG.emergencyNumber],
+    ['ph-users-three', 'Trusted contacts', 'Manage who is notified', CONFIG.routes.contacts],
+    ['ph-bell-ringing', 'Safety alerts', 'View recent alerts', CONFIG.routes.alerts],
+    ['ph-headset', 'Help & support', 'Get help or contact us', CONFIG.routes.help]
+  ].map(([i, t, d, href]) => `<a href="${href}" class="card flex flex-col items-start gap-2 p-4 transition hover:border-brand-500">
+      <span class="chip"><i class="ph ${i}"></i></span><span class="font-semibold leading-tight">${t}</span>
+      <span class="text-xs text-slate-500 dark:text-slate-400">${d}</span></a>`).join('');
+}
+
+function renderProfile() {
+  $$('[data-name]').forEach(e => e.textContent = state.profile.name);
+  $$('[data-email]').forEach(e => e.textContent = state.profile.email);
+  $$('[data-avatar]').forEach(e => e.textContent = initials(state.profile.name));
+  $$('[data-app-name]').forEach(e => e.textContent = CONFIG.appName);
+}
+
+/* ======================================================================
+   SOS press-and-hold
+   ====================================================================== */
+const CIRC = 295.3;                      // circumference of the progress ring (r = 47)
+const btn = $('#sosBtn'), ring = $('#ring'), fill = $('#holdFill'), pillText = $('#pillText'), pillIcon = $('#pillIcon');
+let raf = 0, startAt = 0, busy = false;
+
+function setPill(text, icon = 'ph-timer') { pillText.textContent = text; pillIcon.className = 'ph ' + icon + ' text-2xl'; }
+function setProgress(p) { ring.style.strokeDashoffset = CIRC * (1 - p); fill.style.width = (p * 100) + '%'; }
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.35);
+  } catch (_) { /* audio unavailable */ }
+}
+function haptic(p) { if (!state.discreet && navigator.vibrate) navigator.vibrate(p); }
+
+function startHold() {
+  if (busy || raf) return;
+  startAt = performance.now();
+  btn.classList.add('holding');
+  haptic(25);
+  setPill('Keep holding…', 'ph-hand-pointing');
+  const tick = now => {
+    const p = Math.min((now - startAt) / CONFIG.holdMs, 1);
+    setProgress(p);
+    const left = Math.ceil((CONFIG.holdMs * (1 - p)) / 1000);
+    if (p < 1) { setPill(`Keep holding… ${left}s`, 'ph-hand-pointing'); raf = requestAnimationFrame(tick); }
+    else { raf = 0; fire(); }
+  };
+  raf = requestAnimationFrame(tick);
+}
+function stopHold() {
+  if (!raf) return;
+  cancelAnimationFrame(raf); raf = 0;
+  btn.classList.remove('holding');
+  setProgress(0);
+  setPill('Released too soon. Hold for 3 seconds', 'ph-timer');
+  setTimeout(() => { if (!busy && !raf) setPill('Hold for 3 seconds'); }, 2200);
+}
+
+function getPosition() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 10000 });
+  });
+}
+
+async function fire() {
+  busy = true;
+  btn.classList.remove('holding');
+  btn.disabled = true;
+  if (!state.discreet) { haptic([200, 100, 200]); beep(); }
+  setPill('Sending your alert…', 'ph-spinner animate-spin');
+  const location = await getPosition();          // never block the alert on a location failure
+  try {
+    const d = await api(CONFIG.endpoints.sos, { method: 'POST',
+      body: { discreet: state.discreet, location, triggeredAt: new Date().toISOString() } });
+    state.alertId = d.id || d.alertId || (d.alert && d.alert.id) || null;
+    showResult(true, location);
+  } catch (err) {
+    showResult(false, location, err.message);
+  }
+}
+
+function showResult(ok, location, msg) {
+  const box = $('#result');
+  box.classList.remove('hidden');
+  box.className = 'mt-5 w-full max-w-md rounded-2xl border p-4 ' + (ok
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-100'
+    : 'border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-900/20 dark:text-red-100');
+  $('#resultTitle').textContent = ok ? 'Alert sent' : 'Alert not sent';
+  $('#resultText').textContent = ok
+    ? (location ? 'Your trusted contacts have been notified with your location.' : 'Your trusted contacts have been notified. Your location was not available.')
+    : (msg || 'Something went wrong.') + ' Call the emergency number now, then try again.';
+  $('#cancelAlert').classList.toggle('hidden', !ok);
+  setPill(ok ? 'Alert sent' : 'Could not send. Tap SOS to retry', ok ? 'ph-check-circle' : 'ph-warning-circle');
+  if (!ok) { busy = false; btn.disabled = false; setProgress(0); }
+}
+
+$('#cancelAlert').addEventListener('click', async e => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    await api(CONFIG.endpoints.cancel, { method: 'POST', body: { id: state.alertId } });
+    $('#result').classList.add('hidden');
+    state.alertId = null; busy = false; btn.disabled = false; setProgress(0);
+    setPill('Hold for 3 seconds');
+    toast('Alert cancelled');
+  } catch (err) { toast(err.message || 'Could not cancel the alert. Call your contacts directly.', 'error'); }
+  b.disabled = false;
+});
+
+/* Pointer + keyboard input */
+btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); startHold(); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => btn.addEventListener(ev, stopHold));
+btn.addEventListener('contextmenu', e => e.preventDefault());
+btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(); } });
+btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stopHold(); });
+document.addEventListener('visibilitychange', () => document.hidden && stopHold());
+
+/* Discreet mode */
+function applyDiscreet() {
+  $('#discreet').checked = state.discreet;
+  $('#stage').classList.toggle('quiet', state.discreet);
+  $('#sosLabel').textContent = 'SOS';
+  $('#sosHint').textContent = state.discreet ? 'to send a silent alert. No sound or vibration' : 'to send an emergency alert';
+}
+$('#discreet').addEventListener('change', async e => {
+  state.discreet = e.target.checked;
+  localStorage.setItem('discreetSOS', state.discreet ? '1' : '0');
+  applyDiscreet();
+  try { await api(CONFIG.endpoints.settings, { method: 'PATCH', body: { discreetSOS: state.discreet } }); }
+  catch (err) { toast('Saved on this device only. Could not sync to your account.', 'error'); }
+});
+
+/* Drawer (Flowbite) */
+let drawer;
+document.addEventListener('DOMContentLoaded', () => {
+  renderNav(); renderProfile(); applyDiscreet();
+  drawer = new Drawer($('#quickDrawer'), { placement: 'bottom', backdrop: true, bodyScrolling: false,
+    backdropClasses: 'bg-slate-900/50 fixed inset-0 z-30' });
+  document.addEventListener('click', e => {
+    if (e.target.closest('#openDrawer')) drawer.show();
+    if (e.target.closest('#closeDrawer')) drawer.hide();
+  });
+  api(CONFIG.endpoints.profile).then(d => {
+    const p = d.profile || d.user || d;
+    if (p && p.name) { state.profile = { name: p.name, email: p.email || '' }; renderProfile(); }
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>
