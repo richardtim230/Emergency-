@@ -34,6 +34,18 @@
     .nav-link[aria-current="page"] { @apply bg-brand-50 font-semibold text-brand-700 dark:bg-brand-600/20 dark:text-blue-200; }
   }
   .arch { border-radius: 50% 50% 0 0 / 64px 64px 0 0; }
+  .pillx { display:inline-flex; align-items:center; gap:.375rem; border:1px solid; border-radius:9999px; padding:.375rem .75rem; font-size:.75rem; font-weight:600; }
+  .pillx.ok   { background:#ecfdf5; border-color:#a7f3d0; color:#047857; }
+  .pillx.warn { background:#fffbeb; border-color:#fde68a; color:#b45309; }
+  .pillx.idle { background:#f1f5f9; border-color:#e2e8f0; color:#475569; }
+  .dark .pillx.ok   { background:rgba(16,185,129,.12); border-color:rgba(16,185,129,.35); color:#6ee7b7; }
+  .dark .pillx.warn { background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.35); color:#fcd34d; }
+  .dark .pillx.idle { background:rgba(148,163,184,.12); border-color:rgba(148,163,184,.3); color:#cbd5e1; }
+  .sent .sos-btn { background: radial-gradient(circle at 50% 30%, #34d399, #059669 60%, #047857); box-shadow: 0 18px 40px -8px rgba(5,150,105,.5) !important; }
+  .sent .pulse { animation: none; opacity: 0; }
+  .steps li { position: relative; }
+  .steps li:not(:last-child)::after { content:""; position:absolute; left:19px; top:46px; bottom:-22px; width:2px; background:#dce8ff; }
+  .dark .steps li:not(:last-child)::after { background:rgba(59,130,246,.25); }
   .sos-btn { background: radial-gradient(circle at 50% 30%, #ff4a5c, #e0112a 55%, #b80e20); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
   .sos-btn:active, .sos-btn.holding { transform: scale(.96); }
   .pulse { animation: pulse 2.4s ease-out infinite; }
@@ -76,11 +88,16 @@
       <p class="mt-1 text-slate-500 dark:text-slate-400">Send an emergency alert to your trusted contacts in seconds.</p>
     </div>
 
+    <p class="mb-5 text-slate-500 dark:text-slate-400 lg:hidden">Send an emergency alert to your trusted contacts in seconds.</p>
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
 
       <!-- Activation panel -->
-      <section class="card flex flex-col items-center px-4 py-8 sm:px-8" aria-label="Activate SOS">
-        <div id="stage" class="relative grid aspect-square w-[min(78vw,340px)] place-items-center">
+      <section class="card flex flex-col items-center bg-gradient-to-b from-sos-50/80 to-white px-4 py-8 dark:from-sos-700/10 dark:to-slate-800/70 sm:px-8" aria-label="Activate SOS">
+        <div class="mb-6 flex flex-wrap justify-center gap-2" aria-label="Readiness">
+          <span id="chipLoc" class="pillx idle"><i class="ph-fill ph-map-pin"></i><span>Checking location</span></span>
+          <span id="chipMode" class="pillx idle"><i class="ph-fill ph-bell-ringing"></i><span>Standard mode</span></span>
+        </div>
+        <div id="stage" class="relative grid aspect-square w-[min(78vw,380px)] place-items-center">
           <span class="pulse absolute inset-0 rounded-full bg-sos-500/25"></span>
           <span class="pulse d2 absolute inset-0 rounded-full bg-sos-500/20"></span>
           <span class="pulse d3 absolute inset-0 rounded-full bg-sos-500/15"></span>
@@ -129,7 +146,7 @@
 
         <section class="card p-5 sm:p-6" aria-labelledby="whatH">
           <h2 id="whatH" class="mb-5 text-lg font-bold">What happens?</h2>
-          <ol class="space-y-5">
+          <ol class="steps space-y-5">
             <li class="flex gap-4"><span class="chip"><i class="ph-fill ph-map-pin"></i></span><div><p class="font-semibold">Your location is shared</p><p class="text-sm text-slate-500 dark:text-slate-400">Your live position is sent with the alert so people can find you.</p></div></li>
             <li class="flex gap-4"><span class="chip"><i class="ph-fill ph-users-three"></i></span><div><p class="font-semibold">Trusted contacts are notified</p><p class="text-sm text-slate-500 dark:text-slate-400">Everyone on your trusted contacts list gets the alert right away.</p></div></li>
             <li class="flex gap-4"><span class="chip"><i class="ph-fill ph-first-aid-kit"></i></span><div><p class="font-semibold">Help can be dispatched</p><p class="text-sm text-slate-500 dark:text-slate-400">Emergency responders can be contacted if your alert is not cancelled.</p></div></li>
@@ -328,6 +345,7 @@ function showResult(ok, location, msg) {
     : (msg || 'Something went wrong.') + ' Call the emergency number now, then try again.';
   $('#cancelAlert').classList.toggle('hidden', !ok);
   setPill(ok ? 'Alert sent' : 'Could not send. Tap SOS to retry', ok ? 'ph-check-circle' : 'ph-warning-circle');
+  if (ok) { $('#stage').classList.add('sent'); $('#sosIcon').className = 'ph-fill ph-check-circle text-6xl sm:text-7xl'; $('#sosLabel').textContent = 'Sent'; }
   if (!ok) { busy = false; btn.disabled = false; setProgress(0); }
 }
 
@@ -337,6 +355,7 @@ $('#cancelAlert').addEventListener('click', async e => {
     await api(CONFIG.endpoints.cancel, { method: 'POST', body: { id: state.alertId } });
     $('#result').classList.add('hidden');
     state.alertId = null; busy = false; btn.disabled = false; setProgress(0);
+    $('#stage').classList.remove('sent'); $('#sosIcon').className = 'ph-fill ph-warning text-6xl sm:text-7xl'; $('#sosLabel').textContent = 'SOS';
     setPill('Hold for 3 seconds');
     toast('Alert cancelled');
   } catch (err) { toast(err.message || 'Could not cancel the alert. Call your contacts directly.', 'error'); }
@@ -355,7 +374,8 @@ document.addEventListener('visibilitychange', () => document.hidden && stopHold(
 function applyDiscreet() {
   $('#discreet').checked = state.discreet;
   $('#stage').classList.toggle('quiet', state.discreet);
-  $('#sosLabel').textContent = 'SOS';
+  const cm = $('#chipMode'); cm.className = 'pillx ' + (state.discreet ? 'ok' : 'idle');
+  cm.innerHTML = state.discreet ? '<i class="ph-fill ph-bell-slash"></i><span>Discreet mode: silent</span>' : '<i class="ph-fill ph-bell-ringing"></i><span>Standard mode</span>';
   $('#sosHint').textContent = state.discreet ? 'to send a silent alert. No sound or vibration' : 'to send an emergency alert';
 }
 $('#discreet').addEventListener('change', async e => {
@@ -365,6 +385,17 @@ $('#discreet').addEventListener('change', async e => {
   try { await api(CONFIG.endpoints.settings, { method: 'PATCH', body: { discreetSOS: state.discreet } }); }
   catch (err) { toast('Saved on this device only. Could not sync to your account.', 'error'); }
 });
+
+/* Location readiness chip */
+function updateLocChip(st) {
+  const map = { granted: ['ok', 'Location on'], prompt: ['idle', 'Location will be requested'], denied: ['warn', 'Location blocked: alert sends without it'] };
+  const [cls, txt] = map[st] || ['idle', 'Location unavailable'];
+  const el = $('#chipLoc'); el.className = 'pillx ' + cls;
+  el.innerHTML = '<i class="ph-fill ph-map-pin"></i><span>' + txt + '</span>';
+}
+if (navigator.permissions && navigator.permissions.query) {
+  navigator.permissions.query({ name: 'geolocation' }).then(r => { updateLocChip(r.state); r.onchange = () => updateLocChip(r.state); }).catch(() => updateLocChip());
+} else { document.addEventListener('DOMContentLoaded', () => updateLocChip()); }
 
 /* Drawer (Flowbite) */
 let drawer;
