@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Journey Safety</title>
+<script>
+  (()=>{const t=localStorage.getItem('theme')||'system';
+  document.documentElement.classList.toggle('dark',t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { darkMode: 'class', theme: { extend: {
+    fontFamily: { sans: ['Figtree','system-ui','sans-serif'] },
+    colors: { brand: { 50:'#eef4ff', 100:'#dce8ff', 500:'#1f6bff', 600:'#0b57e6', 700:'#0846b8' },
+              sos: { 50:'#fff1f2', 100:'#ffe0e3', 500:'#f0283c', 600:'#dc1228', 700:'#b80e20' } }
+  } } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.2/flowbite.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style type="text/tailwindcss">
+  @layer components {
+    .card   { @apply rounded-[20px] border border-slate-200 bg-white shadow-sm dark:border-slate-700/70 dark:bg-slate-800/70; }
+    .chip   { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-xl text-brand-600 dark:bg-brand-600/20 dark:text-blue-300; }
+    .btn    { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 disabled:opacity-60; }
+    .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700; }
+    .btn-ghost   { @apply border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700; }
+    .field  { @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-slate-600 dark:bg-slate-700 dark:text-white; }
+    .toggle { @apply relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/30 peer-disabled:opacity-50 dark:bg-slate-600 after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow after:transition after:content-[''] peer-checked:after:translate-x-5; }
+    .nav-link { @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/50; }
+    .nav-link[aria-current="page"] { @apply bg-brand-50 font-semibold text-brand-700 dark:bg-brand-600/20 dark:text-blue-200; }
+  }
+  .arch { border-radius: 50% 50% 0 0 / 64px 64px 0 0; }
+  /* Map */
+  #map { background: #e8eef5; font-family: inherit; }
+  .dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
+  .me-dot { width: 22px; height: 22px; border-radius: 9999px; background: #0b57e6; border: 4px solid #fff; box-shadow: 0 0 0 10px rgba(11,87,230,.22); }
+  .dest-pin { color: #dc1228; font-size: 40px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+  .leaflet-tooltip.lbl { border: 0; border-radius: 12px; padding: 6px 12px; font-weight: 700; font-size: 13px; color: #0f172a; box-shadow: 0 4px 14px rgba(15,23,42,.18); }
+  .leaflet-tooltip.lbl::before { display: none; }
+  .live-dot { animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); } 100% { box-shadow: 0 0 0 12px rgba(16,185,129,0); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100">
+
+<!-- Desktop sidebar -->
+<aside class="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-slate-200 bg-white p-5 dark:border-slate-700/70 dark:bg-slate-800/40 lg:flex" aria-label="Primary">
+  <div class="flex items-center gap-3 px-2 pb-6">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-xl text-white"><i class="ph-fill ph-shield-check"></i></span>
+    <span class="text-lg font-extrabold tracking-tight" data-app-name></span>
+  </div>
+  <nav id="sideNav" class="space-y-1"></nav>
+  <a id="accountLink" class="card mt-auto flex items-center gap-3 p-3 transition hover:border-brand-500">
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white" data-avatar></span>
+    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold" data-name></span><span class="block truncate text-xs text-slate-500 dark:text-slate-400" data-email></span></span>
+    <i class="ph ph-gear-six text-lg text-slate-400"></i>
+  </a>
+</aside>
+
+<!-- Mobile navbar -->
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/85 lg:hidden">
+  <div class="flex h-14 items-center justify-between px-3">
+    <button class="grid h-10 w-10 place-items-center rounded-xl text-xl text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800" onclick="history.back()" aria-label="Go back"><i class="ph ph-arrow-left"></i></button>
+    <h1 class="text-lg font-bold">Journey safety</h1>
+    <a id="infoLink" class="grid h-10 w-10 place-items-center rounded-xl text-xl text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800" aria-label="Help and information"><i class="ph ph-info"></i></a>
+  </div>
+</header>
+
+<main class="lg:pl-72">
+  <div class="mx-auto max-w-6xl px-4 pb-32 pt-5 lg:pb-10 lg:pt-10">
+    <div class="mb-5">
+      <h1 class="hidden text-3xl font-extrabold tracking-tight lg:block">Journey safety</h1>
+      <p class="rounded-2xl bg-brand-50 px-4 py-3 text-center text-brand-700 dark:bg-brand-600/15 dark:text-blue-200 lg:mt-1 lg:bg-transparent lg:p-0 lg:text-left lg:text-slate-500 lg:dark:bg-transparent lg:dark:text-slate-400">Set your journey details and let us monitor your trip in real time.</p>
+    </div>
+
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
+
+      <!-- Map -->
+      <section class="card relative z-0 overflow-hidden" aria-label="Journey map">
+        <div id="map" class="h-[44vh] min-h-[300px] w-full lg:h-[calc(100vh-13rem)]"></div>
+        <div id="etaChip" class="absolute left-3 top-3 z-[500] hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-bold shadow-lg dark:bg-slate-800">
+          <i class="ph-fill ph-navigation-arrow text-brand-600"></i><span id="etaText"></span>
+        </div>
+        <button id="recenter" class="absolute bottom-3 right-3 z-[500] grid h-12 w-12 place-items-center rounded-full bg-white text-2xl text-brand-600 shadow-lg transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 dark:bg-slate-800" aria-label="Centre map on my location"><i class="ph ph-crosshair"></i></button>
+      </section>
+
+      <!-- Panel -->
+      <div class="space-y-4">
+
+        <!-- Set up journey (shown until a journey starts) -->
+        <form id="destForm" class="card space-y-3 p-5" aria-label="Journey details">
+          <h2 class="flex items-center gap-2 text-lg font-bold"><i class="ph-fill ph-flag-checkered text-brand-600"></i>Where are you going?</h2>
+          <label class="sr-only" for="destInput">Destination</label>
+          <input id="destInput" class="field" placeholder="Search a destination, e.g. Lekki Phase 1" autocomplete="off" required>
+          <button id="startBtn" type="submit" class="btn btn-primary w-full py-3"><i class="ph ph-play-circle text-lg"></i> Start journey</button>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Starting a journey shares your live location with your trusted contacts until you stop.</p>
+        </form>
+
+        <!-- Live status + current location -->
+        <section class="card p-5" aria-label="Live status">
+          <div class="flex items-start gap-4">
+            <span id="liveWrap" class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-700"><span id="liveDot" class="h-4 w-4 rounded-full bg-slate-400"></span></span>
+            <div class="min-w-0 flex-1">
+              <p id="liveTitle" class="text-lg font-bold leading-tight">Not sharing</p>
+              <p id="liveText" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Start a journey to share your live location with trusted contacts.</p>
+            </div>
+            <label class="cursor-pointer"><input id="liveToggle" type="checkbox" class="peer sr-only" role="switch" aria-label="Share live location" disabled><span class="toggle block"></span></label>
+          </div>
+          <div class="my-4 border-t border-slate-100 dark:border-slate-700/60"></div>
+          <div class="flex items-start gap-4">
+            <span class="chip !h-12 !w-12 !rounded-full"><i class="ph-fill ph-map-pin"></i></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm text-slate-500 dark:text-slate-400">Current location</p>
+              <p id="locName" class="text-lg font-bold leading-snug">Locating…</p>
+              <p id="locMeta" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Waiting for GPS</p>
+            </div>
+          </div>
+        </section>
+
+        <button id="stopBtn" class="hidden w-full items-center justify-center gap-3 rounded-2xl border-2 border-brand-600 bg-white py-4 text-lg font-bold text-brand-600 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 dark:bg-transparent dark:hover:bg-brand-600/10">
+          <i class="ph-fill ph-stop-circle text-3xl"></i> Stop sharing
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Mobile bottom toolbar -->
+<nav id="bottomNav" class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-end border-t border-slate-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/95 lg:hidden" aria-label="Primary"></nav>
+
+<!-- Arched quick-actions drawer (mobile) -->
+<div id="quickDrawer" class="arch fixed inset-x-0 bottom-0 z-50 w-full translate-y-full bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-16 shadow-2xl transition-transform dark:bg-slate-800" tabindex="-1" aria-label="Quick actions">
+  <span class="absolute left-1/2 top-4 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+  <h2 class="mb-4 text-center text-lg font-bold">Quick actions</h2>
+  <div class="grid grid-cols-2 gap-3" id="quickGrid"></div>
+  <button class="btn btn-ghost mt-4 w-full" id="closeDrawer">Close</button>
+</div>
+
+<!-- Stop sharing modal -->
+<div id="stopModal" tabindex="-1" aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4">
+  <div class="card relative w-full max-w-sm p-6 text-center">
+    <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-3xl text-brand-600 dark:bg-brand-600/20"><i class="ph-fill ph-stop-circle"></i></span>
+    <h2 class="text-xl font-bold">Stop sharing your location?</h2>
+    <p class="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">Your trusted contacts will no longer see where you are, and your journey will end.</p>
+    <div class="flex gap-3">
+      <button class="btn btn-ghost flex-1" id="keepSharing">Keep sharing</button>
+      <button class="btn btn-primary flex-1" id="confirmStop">Stop sharing</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+   CONFIG — point these at your backend and map services.
+   ====================================================================== */
+const CONFIG = {
+  appName: 'Safeguard',
+  apiBase: '/api',
+  tokenKey: 'token',
+  emergencyNumber: '112',
+  pushEveryMs: 10000,                    // how often your position is sent to the backend
+  arriveMeters: 60,                      // within this distance the journey counts as arrived
+  endpoints: {
+    start:    '/journeys',               // POST  -> { destination:{name,lat,lng}, origin:{lat,lng} }  returns { id }
+    share:    '/journeys/:id/share',     // PATCH -> { active: boolean }
+    location: '/journeys/:id/location',  // POST  -> { lat, lng, accuracy, at }
+    stop:     '/journeys/:id/stop',      // POST
+    profile:  '/profile'                 // GET   -> { name, email }
+  },
+  // Free OpenStreetMap services for search, address lookup and routing. Swap in Google/Mapbox here if you prefer.
+  geo: {
+    search:  'https://nominatim.openstreetmap.org/search',
+    reverse: 'https://nominatim.openstreetmap.org/reverse',
+    route:   'https://router.project-osrm.org/route/v1/driving',
+    country: 'ng'
+  },
+  routes: { home: '/', contacts: '/trusted-contacts', alerts: '/alerts', settings: '/settings', sos: '/sos', journey: '/journey', help: '/help' }
+};
+// Opened from a file or with ?demo, requests and GPS are simulated (Victoria Island to Lekki Phase 1).
+const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+const DEMO_START = { lat: 6.4281, lng: 3.4219 }, DEMO_DEST = { lat: 6.4474, lng: 3.4723 };
+
+const state = { profile: { name: 'Favour Adebajo', email: 'favour.adebajo@example.com' },
+  journey: null, live: true, pos: null, lastAt: 0, lastPush: 0, lastGeo: null, watchId: null, timer: null, route: null, pushFailed: false };
+
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const initials = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const ep = (k, id) => CONFIG.endpoints[k].replace(':id', encodeURIComponent(id || ''));
+const meters = (a, b) => { const R = 6371e3, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+async function api(path, { method = 'GET', body } = {}) {
+  if (DEMO) { await new Promise(r => setTimeout(r, 350)); return { id: 'demo-' + Date.now() }; }
+  const token = localStorage.getItem(CONFIG.tokenKey);
+  const res = await fetch(CONFIG.apiBase + path, { method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  return data;
+}
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  const icon = type === 'error' ? 'ph-warning-circle text-red-500' : 'ph-check-circle text-emerald-500';
+  el.className = 'pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium shadow-lg dark:border-slate-600 dark:bg-slate-800';
+  el.innerHTML = `<i class="ph-fill ${icon} text-xl"></i><span>${esc(msg)}</span>`;
+  $('#toasts').append(el); setTimeout(() => el.remove(), 3800);
+}
+
+/* ---------- Navigation (shared with the other pages) ---------- */
+const NAV = [
+  { id: 'home', icon: 'ph-house', label: 'Home' },
+  { id: 'journey', icon: 'ph-navigation-arrow', label: 'Journey', sideOnly: true },
+  { id: 'contacts', icon: 'ph-users-three', label: 'Contacts' },
+  { id: 'alerts', icon: 'ph-bell-ringing', label: 'Alerts' },
+  { id: 'settings', icon: 'ph-gear-six', label: 'Settings' }
+];
+const CURRENT = 'journey';
+function renderNav() {
+  $('#sideNav').innerHTML = NAV.map(n => `<a class="nav-link" href="${CONFIG.routes[n.id]}" ${n.id === CURRENT ? 'aria-current="page"' : ''}>
+    <i class="ph ${n.id === CURRENT ? 'ph-fill' : ''} ${n.icon} text-xl"></i>${n.label}</a>`).join('');
+  const item = n => `<a href="${CONFIG.routes[n.id]}" class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400"><i class="ph ${n.icon} text-[22px]"></i>${n.label}</a>`;
+  const [home, , contacts, alerts, settings] = NAV;
+  $('#bottomNav').innerHTML = item(home) + item(contacts) +
+    `<div class="flex justify-center"><button id="openDrawer" aria-label="Quick actions" class="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-2xl text-white shadow-lg ring-4 ring-slate-50 transition hover:bg-brand-700 focus:outline-none focus-visible:ring-brand-500/40 dark:ring-slate-900"><i class="ph-fill ph-navigation-arrow"></i></button></div>` +
+    item(alerts) + item(settings);
+  $('#infoLink').href = CONFIG.routes.help; $('#accountLink').href = CONFIG.routes.settings;
+  $('#quickGrid').innerHTML = [
+    ['ph-siren', 'Send SOS', 'Open emergency alert', CONFIG.routes.sos],
+    ['ph-phone-call', 'Call ' + CONFIG.emergencyNumber, 'Reach emergency services', 'tel:' + CONFIG.emergencyNumber],
+    ['ph-users-three', 'Trusted contacts', 'Manage who can see you', CONFIG.routes.contacts],
+    ['ph-headset', 'Help & support', 'Get help or contact us', CONFIG.routes.help]
+  ].map(([i, t, d, href]) => `<a href="${href}" class="card flex flex-col items-start gap-2 p-4 transition hover:border-brand-500">
+    <span class="chip"><i class="ph ${i}"></i></span><span class="font-semibold leading-tight">${t}</span>
+    <span class="text-xs text-slate-500 dark:text-slate-400">${d}</span></a>`).join('');
+}
+function renderProfile() {
+  $$('[data-name]').forEach(e => e.textContent = state.profile.name);
+  $$('[data-email]').forEach(e => e.textContent = state.profile.email);
+  $$('[data-avatar]').forEach(e => e.textContent = initials(state.profile.name));
+  $$('[data-app-name]').forEach(e => e.textContent = CONFIG.appName);
+}
+
+/* ======================================================================
+   Map
+   ====================================================================== */
+let map, meMarker, destMarker, routeLine;
+function initMap() {
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([DEMO_START.lat, DEMO_START.lng], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  L.control.zoom({ position: 'topright' }).addTo(map);
+  meMarker = L.marker([DEMO_START.lat, DEMO_START.lng], { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [22, 22] }), keyboard: false });
+  $('#recenter').addEventListener('click', () => { if (state.pos) map.flyTo([state.pos.lat, state.pos.lng], Math.max(map.getZoom(), 15)); else toast('Waiting for your location…'); });
+  new ResizeObserver(() => map.invalidateSize()).observe($('#map'));
+}
+function setMe(p) {
+  meMarker.setLatLng([p.lat, p.lng]);
+  if (!map.hasLayer(meMarker)) meMarker.addTo(map);
+}
+function setDest(d) {
+  if (destMarker) destMarker.remove();
+  destMarker = L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: '<i class="ph-fill ph-map-pin dest-pin"></i>', iconSize: [40, 40], iconAnchor: [20, 38] }) })
+    .addTo(map).bindTooltip(esc(d.name), { permanent: true, direction: 'top', offset: [0, -34], className: 'lbl' });
+}
+async function drawRoute(from, to) {
+  if (routeLine) { routeLine.remove(); routeLine = null; }
+  let pts = [[from.lat, from.lng], [to.lat, to.lng]], info = null;
+  if (!DEMO) {
+    try {
+      const r = await (await fetch(`${CONFIG.geo.route}/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`)).json();
+      const rt = r.routes && r.routes[0];
+      if (rt) { pts = rt.geometry.coordinates.map(c => [c[1], c[0]]); info = { km: rt.distance / 1000, min: rt.duration / 60 }; }
+    } catch (_) { /* keep the straight line */ }
+  }
+  if (!info) { const km = meters(from, to) / 1000; info = { km, min: km / 25 * 60 }; }
+  routeLine = L.polyline(pts, { color: '#1f6bff', weight: 6, opacity: .95, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+  map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
+  $('#etaChip').classList.remove('hidden'); $('#etaChip').classList.add('flex');
+  $('#etaText').textContent = `${info.km.toFixed(1)} km · about ${Math.max(1, Math.round(info.min))} min`;
+}
+
+/* ======================================================================
+   Location tracking
+   ====================================================================== */
+function startTracking() {
+  stopTracking();
+  if (DEMO) {                                       // simulated trip along a straight line
+    let t = 0; state.pos = { ...DEMO_START, accuracy: 10 };
+    const d = state.journey.dest;
+    state.timer = setInterval(() => { t = Math.min(t + 0.03, 1);
+      onPos({ lat: DEMO_START.lat + (d.lat - DEMO_START.lat) * t, lng: DEMO_START.lng + (d.lng - DEMO_START.lng) * t, accuracy: 10 }); }, 2500);
+    onPos(state.pos); return;
+  }
+  state.watchId = navigator.geolocation.watchPosition(p => onPos({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
+    () => toast('Cannot read your location. Check your permissions.', 'error'), { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+}
+function stopTracking() {
+  if (state.watchId != null) navigator.geolocation.clearWatch(state.watchId);
+  clearInterval(state.timer); state.watchId = state.timer = null;
+}
+function onPos(p) {
+  state.pos = p; state.lastAt = Date.now();
+  setMe(p); renderLocMeta(); reverseGeocode(p);
+  const j = state.journey;
+  if (!j) return;
+  if (state.live && Date.now() - state.lastPush >= CONFIG.pushEveryMs) {
+    state.lastPush = Date.now();
+    api(ep('location', j.id), { method: 'POST', body: { lat: p.lat, lng: p.lng, accuracy: p.accuracy, at: new Date().toISOString() } })
+      .then(() => { state.pushFailed = false; })
+      .catch(() => { if (!state.pushFailed) toast('Your location could not be shared. Retrying…', 'error'); state.pushFailed = true; });
+  }
+  if (!j.arrived && meters(p, j.dest) <= CONFIG.arriveMeters) { j.arrived = true; toast('You have arrived. Stop sharing when you are safe.'); }
+}
+async function reverseGeocode(p) {
+  if (state.lastGeo && meters(state.lastGeo, p) < 150 && Date.now() - state.lastGeo.t < 60000) return;
+  state.lastGeo = { ...p, t: Date.now() };
+  if (DEMO) { $('#locName').textContent = 'Victoria Island, Lagos'; return; }
+  try {
+    const r = await (await fetch(`${CONFIG.geo.reverse}?format=jsonv2&zoom=17&lat=${p.lat}&lon=${p.lng}`)).json();
+    const a = r.address || {};
+    const name = [a.neighbourhood || a.suburb || a.road, a.city || a.state_district || a.state].filter(Boolean).join(', ');
+    $('#locName').textContent = name || (r.display_name || '').split(',').slice(0, 2).join(',') || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+  } catch (_) { $('#locName').textContent = `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`; }
+}
+function renderLocMeta() {
+  if (!state.lastAt) return;
+  const mins = Math.floor((Date.now() - state.lastAt) / 60000);
+  const time = new Date(state.lastAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('#locMeta').textContent = `Last updated: ${time} · ${mins < 1 ? 'just now' : mins + ' min ago'}`;
+}
+setInterval(renderLocMeta, 30000);
+
+/* ======================================================================
+   Journey UI + actions
+   ====================================================================== */
+function renderLive() {
+  const j = !!state.journey, on = j && state.live;
+  $('#destForm').classList.toggle('hidden', j);
+  $('#stopBtn').classList.toggle('hidden', !j); $('#stopBtn').classList.toggle('flex', j);
+  $('#liveToggle').disabled = !j; $('#liveToggle').checked = on;
+  $('#liveWrap').className = 'grid h-12 w-12 shrink-0 place-items-center rounded-full ' + (on ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-slate-100 dark:bg-slate-700');
+  $('#liveDot').className = 'h-4 w-4 rounded-full ' + (on ? 'live-dot bg-emerald-500' : 'bg-slate-400');
+  $('#liveTitle').textContent = !j ? 'Not sharing' : on ? 'You are currently live' : 'Sharing paused';
+  $('#liveText').textContent = !j ? 'Start a journey to share your live location with trusted contacts.'
+    : on ? 'Your location is being shared with trusted contacts.' : 'Trusted contacts cannot see your location right now.';
+}
+
+async function geocode(q) {
+  if (DEMO) return { name: q, ...DEMO_DEST };
+  const r = await (await fetch(`${CONFIG.geo.search}?format=jsonv2&limit=1&countrycodes=${CONFIG.geo.country}&q=${encodeURIComponent(q)}`)).json();
+  if (!r.length) throw new Error('We could not find that place. Try a nearby landmark or area.');
+  return { name: q, lat: +r[0].lat, lng: +r[0].lon };
+}
+function currentPosition() {
+  return new Promise((res, rej) => {
+    if (DEMO) return res({ ...DEMO_START, accuracy: 10 });
+    if (!navigator.geolocation) return rej(new Error('Location is not supported on this device.'));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
+      () => rej(new Error('Allow location access so your trusted contacts can follow your trip.')), { enableHighAccuracy: true, timeout: 10000 });
+  });
+}
+
+$('#destForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#destInput').value.trim(), btn = $('#startBtn');
+  if (!q) return;
+  btn.disabled = true; btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i> Starting…';
+  try {
+    const [dest, origin] = await Promise.all([geocode(q), currentPosition()]);
+    const d = await api(CONFIG.endpoints.start, { method: 'POST', body: { destination: dest, origin: { lat: origin.lat, lng: origin.lng } } });
+    state.journey = { id: d.id || d.journeyId || (d.journey && d.journey.id), dest };
+    state.live = true; state.pos = origin; state.lastAt = Date.now();
+    localStorage.setItem('journey', JSON.stringify(state.journey));
+    setMe(origin); setDest(dest); drawRoute(origin, dest);
+    startTracking(); renderLive(); renderLocMeta();
+    toast('Journey started. Your contacts can follow you.');
+  } catch (err) { toast(err.message || 'Could not start the journey. Try again.', 'error'); }
+  btn.disabled = false; btn.innerHTML = '<i class="ph ph-play-circle text-lg"></i> Start journey';
+});
+
+$('#liveToggle').addEventListener('change', async e => {
+  const on = e.target.checked, prev = state.live;
+  state.live = on; renderLive();
+  try { await api(ep('share', state.journey.id), { method: 'PATCH', body: { active: on } }); toast(on ? 'Sharing resumed' : 'Sharing paused'); }
+  catch (err) { state.live = prev; renderLive(); toast(err.message || 'Could not update sharing. Try again.', 'error'); }
+});
+
+let stopModal, drawer;
+$('#stopBtn').addEventListener('click', () => stopModal.show());
+$('#keepSharing').addEventListener('click', () => stopModal.hide());
+$('#confirmStop').addEventListener('click', async () => {
+  const b = $('#confirmStop'); b.disabled = true;
+  try {
+    await api(ep('stop', state.journey.id), { method: 'POST' });
+    stopTracking(); localStorage.removeItem('journey'); state.journey = null;
+    if (routeLine) { routeLine.remove(); routeLine = null; } if (destMarker) { destMarker.remove(); destMarker = null; }
+    $('#etaChip').classList.add('hidden'); $('#destInput').value = '';
+    renderLive(); stopModal.hide(); toast('Sharing stopped. Your journey has ended.');
+    if (state.pos) map.flyTo([state.pos.lat, state.pos.lng], 15);
+  } catch (err) { toast(err.message || 'Could not stop sharing. Try again.', 'error'); }
+  b.disabled = false;
+});
+
+/* ---------- Boot ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  renderNav(); renderProfile(); initMap(); renderLive();
+  stopModal = new Modal($('#stopModal'), { backdropClasses: 'bg-slate-900/60 backdrop-blur-sm fixed inset-0 z-40' });
+  drawer = new Drawer($('#quickDrawer'), { placement: 'bottom', backdrop: true, bodyScrolling: false, backdropClasses: 'bg-slate-900/50 fixed inset-0 z-30' });
+  document.addEventListener('click', e => { if (e.target.closest('#openDrawer')) drawer.show(); if (e.target.closest('#closeDrawer')) drawer.hide(); });
+
+  // Resume an unfinished journey after a reload
+  try {
+    const saved = JSON.parse(localStorage.getItem('journey') || 'null');
+    if (saved && saved.id) { state.journey = saved; state.live = true; setDest(saved.dest); startTracking(); renderLive();
+      currentPosition().then(p => { setMe(p); drawRoute(p, saved.dest); }).catch(() => {}); }
+  } catch (_) { localStorage.removeItem('journey'); }
+  if (!state.journey) currentPosition().then(p => { state.pos = p; state.lastAt = Date.now(); setMe(p); map.setView([p.lat, p.lng], 15); reverseGeocode(p); renderLocMeta(); })
+    .catch(() => { $('#locName').textContent = 'Location unavailable'; $('#locMeta').textContent = 'Allow location access to see where you are.'; });
+
+  api(CONFIG.endpoints.profile).then(d => { const p = d.profile || d.user || d; if (p && p.name) { state.profile = { name: p.name, email: p.email || '' }; renderProfile(); } }).catch(() => {});
+});
+</script>
+</body>
+</html>
