@@ -8,12 +8,17 @@
   <link href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css" rel="stylesheet" />
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <style>
+    :root { --portfolio-nav-height: 88px; }
     body {
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .glass-nav {
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
+    }
+    /* Keep every page section clear of the fixed header. */
+    .section-panel, .booking-panel {
+      scroll-margin-top: var(--portfolio-nav-height);
     }
     .tiktok-card:hover .play-overlay {
       opacity: 1;
@@ -124,15 +129,15 @@
     </div>
   </section>
 
-  <section id="videos" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80">
+  <section id="videos" class="section-panel hidden pt-32 pb-16 md:pt-36 md:pb-24 border-t border-slate-800/80">
     <div class="max-w-screen-xl mx-auto px-4">
       <p class="text-sm font-semibold text-sky-400 uppercase tracking-wider mb-2">Video Portfolio</p>
       <h2 class="text-3xl sm:text-4xl font-bold text-white mb-8">Featured Videos</h2>
-      <div id="uploaded-video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"></div>
+      <div id="uploaded-video-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5 items-start"></div>
     </div>
   </section>
 
-  <section id="images" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
+  <section id="images" class="section-panel hidden pt-32 pb-16 md:pt-36 md:pb-24 border-t border-slate-800/80 bg-slate-900/30">
     <div class="max-w-screen-xl mx-auto px-4">
       <p class="text-sm font-semibold text-sky-400 uppercase tracking-wider mb-2">Photo Portfolio</p>
       <h2 class="text-3xl sm:text-4xl font-bold text-white mb-8">Images</h2>
@@ -144,7 +149,7 @@
     </div>
   </section>
 
-  <section id="tiktoks" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
+  <section id="tiktoks" class="section-panel hidden pt-32 pb-16 md:pt-36 md:pb-24 border-t border-slate-800/80 bg-slate-900/30">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -164,7 +169,7 @@
     </div>
   </section>
 
-  <section id="services" class="booking-panel hidden py-16 md:py-24 border-t border-slate-800/80">
+  <section id="services" class="booking-panel hidden pt-32 pb-16 md:pt-36 md:pb-24 border-t border-slate-800/80">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-14">
         <p class="text-sm font-semibold text-sky-400 uppercase tracking-wider mb-2">Work With Me</p>
@@ -212,7 +217,7 @@
     </div>
   </section>
 
-  <section id="about" class="section-panel hidden py-16 md:py-24 border-t border-slate-800/80 bg-slate-900/30">
+  <section id="about" class="section-panel hidden pt-32 pb-16 md:pt-36 md:pb-24 border-t border-slate-800/80 bg-slate-900/30">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="grid lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-5">
@@ -255,7 +260,7 @@
     </div>
   </section>
 
-  <section id="contact" class="booking-panel hidden py-16 md:py-24 border-t border-slate-800/80">
+  <section id="contact" class="booking-panel hidden pt-32 pb-16 md:pt-36 md:pb-24 border-t border-slate-800/80">
     <div class="max-w-screen-xl mx-auto px-4">
       <div class="grid lg:grid-cols-12 gap-10">
         <div class="lg:col-span-5 space-y-6">
@@ -561,8 +566,8 @@
       "VID-20261223-WA0033.mp4"
     ];
     document.getElementById("uploaded-video-grid").innerHTML = uploadedVideos.map((file, index) => `
-      <article class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
-        <video src="${file}" class="w-full aspect-[9/16] object-cover bg-black" controls playsinline preload="metadata" aria-label="Portfolio video ${index + 1}"></video>
+      <article class="w-full max-w-[240px] mx-auto rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
+        <video src="${file}" class="block w-full aspect-[9/16] max-h-[420px] object-cover bg-black" controls playsinline preload="metadata" aria-label="Portfolio video ${index + 1}"></video>
         <p class="p-3 text-sm font-semibold text-white">Portfolio Video ${index + 1}</p>
       </article>`).join("");
 
