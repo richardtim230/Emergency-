@@ -1,11 +1,14 @@
-ADEJUMO FATHIAT — SEO DEPLOYMENT
-1. Upload fathiat2_seo_optimized.html as your public homepage (usually index.html), or update your existing homepage.
-2. Before publishing, replace YOUR-PUBLIC-HOMEPAGE with the exact HTTPS homepage URL in the templates below, and put them in your website root as robots.txt and sitemap.xml. Do not use a GitHub repository URL unless it is the actual public website. If using GitHub Pages at a project subpath, put sitemap.xml and robots.txt at the host root if you control it; otherwise follow host constraints.
-3. Add this line in the HTML head after replacing the placeholder:
+SOURCE: User-provided fathiat2_updated_clear_photo (1).html. Existing design, eight uploaded videos, photo gallery (including any additional photos), portrait zoom, booking and section navigation retained.
+
+DEPLOYMENT
+1. Upload the optimized HTML as the existing public homepage, typically index.html.
+2. Keep all eight MP4 files alongside the HTML with their original filenames.
+3. Replace YOUR-PUBLIC-HOMEPAGE with the exact public HTTPS URL in robots.txt and sitemap.xml. Add to the HTML head:
 <link rel="canonical" href="YOUR-PUBLIC-HOMEPAGE">
 <meta property="og:url" content="YOUR-PUBLIC-HOMEPAGE">
-Do not add a canonical until the actual URL is confirmed.
-4. Submit the actual sitemap URL in Google Search Console and Bing Webmaster Tools. Inspect the homepage in Google Search Console and request indexing. Verify it returns HTTP 200, is public, and is not blocked. Test structured data and social preview after deployment.
-5. Existing section navigation uses URL fragments; these are not independently indexable pages. The main page is the target. For independently ranked section pages, use real paths and static/pre-rendered content, preserving the single-active-section experience.
-6. Replace generic portfolio video labels with accurate descriptions after reviewing the videos. Do not invent views, partnerships, or performance claims. Existing marketing claims and TikTok example data should be verified or removed before publication. Social image availability and live deployment were not tested.
-7. No SEO change guarantees ranking or indexing. Use descriptive content, share the public site from relevant profiles, and review Search Console after deployment.
+4. Publish robots.txt and sitemap.xml at the website root if your host permits. For GitHub Pages project paths, follow host-root constraints.
+5. Submit the sitemap in Google Search Console and Bing Webmaster Tools; request homepage indexing and verify public HTTP 200 responses.
+6. Validate structured data and social preview after deployment. Live assets and indexing have not been tested.
+7. Existing fragment-based navigation is retained. For independently indexed section pages, build real URLs with server-rendered/static content.
+8. Existing follower, engagement, example TikTok and service claims should be verified before publication. The booking form in the source only shows local feedback; it does not transmit inquiries. Tailwind browser CDN remains as supplied; production CSS compilation can improve performance.
+9. No ranking or indexing guarantee. No public domain was supplied, so canonical and sitemap are templates.
