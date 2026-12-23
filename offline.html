@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SafeLife — Offline Safety</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#062863',
+              dark: '#041C47',
+              blue: '#1664FF',
+              soft: '#F2F6FC',
+              safe: '#10B956',
+              danger: '#E11D2A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #F4F7FC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-curve {
+      border-bottom-left-radius: 50% 36px;
+      border-bottom-right-radius: 50% 36px;
+    }
+    @media (min-width: 1024px) {
+      .hero-curve {
+        border-radius: 1.25rem;
+      }
+    }
+    .parabola-dock {
+      background: radial-gradient(circle 34px at 50% 0, transparent 33px, #ffffff 34px);
+      filter: drop-shadow(0 -6px 18px rgba(6, 40, 99, 0.08));
+    }
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      border-top-left-radius: 50% 28px;
+      border-top-right-radius: 50% 28px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-28 lg:pb-10">
+  <div class="flex min-h-screen">
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-brand-navy text-white z-40 border-r border-white/10">
+      <div class="flex items-center gap-3 px-6 h-20 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center shadow-lg shadow-blue-900/40">
+          <i class="ph-fill ph-shield-check text-2xl text-white"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight">SafeLife</span>
+          <p class="text-[11px] text-blue-200 leading-none mt-0.5">Personal Safety</p>
+        </div>
+      </div>
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <a href="#home" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-house text-xl"></i>
+          <span>Home</span>
+        </a>
+        <a href="#map" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-map-pin text-xl"></i>
+          <span>Live Map</span>
+        </a>
+        <a href="#alerts" class="flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <div class="flex items-center gap-3">
+            <i class="ph ph-bell text-xl"></i>
+            <span>Alerts</span>
+          </div>
+          <span class="bg-brand-danger text-white text-[11px] font-bold px-2 py-0.5 rounded-full">2</span>
+        </a>
+        <a href="#profile" class="flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-first-aid-kit text-xl"></i>
+          <span>Emergency Profile</span>
+        </a>
+        <a href="#offline" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-semibold text-sm transition">
+          <i class="ph-fill ph-wifi-slash text-xl"></i>
+          <span>Offline Safety</span>
+        </a>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30">
+          <i class="ph-fill ph-shield-check text-2xl text-emerald-400 shrink-0"></i>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-white">Offline-ready</p>
+            <p class="text-[11px] text-emerald-200 truncate">SMS & GPS fallback armed</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
+      <header class="sticky top-0 z-30 bg-brand-navy lg:bg-white lg:border-b lg:border-slate-200 text-white lg:text-slate-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="back-btn" aria-label="Go back" class="w-10 h-10 rounded-xl bg-white/10 lg:bg-slate-100 hover:bg-white/20 lg:hover:bg-slate-200 flex items-center justify-center transition">
+              <i class="ph-bold ph-arrow-left text-xl"></i>
+            </button>
+            <div class="hidden lg:block">
+              <h1 class="text-xl font-bold text-slate-900">Offline Safety</h1>
+              <p class="text-xs text-slate-500">Stay safe even without internet.</p>
+            </div>
+            <div class="flex items-center gap-2 lg:hidden">
+              <div class="w-8 h-8 rounded-lg bg-brand-blue flex items-center justify-center">
+                <i class="ph-fill ph-wifi-slash text-lg text-white"></i>
+              </div>
+              <span class="text-base font-bold tracking-tight">Offline Safety</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="sync-offline-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 lg:bg-blue-50 text-white lg:text-brand-blue hover:bg-white/25 lg:hover:bg-blue-100 transition">
+              <i class="ph-bold ph-arrows-clockwise text-sm"></i>
+              Test Fallback
+            </button>
+            <button type="button" data-modal-target="info-modal" data-modal-toggle="info-modal" aria-label="Offline Safety Info" class="w-10 h-10 rounded-full flex items-center justify-center bg-white/10 lg:bg-slate-100 hover:bg-white/20 lg:hover:bg-slate-200 transition">
+              <i class="ph-bold ph-info text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-6xl mx-auto lg:px-8 lg:py-6 space-y-6">
+        <section class="relative bg-gradient-to-b from-brand-navy to-[#08347D] text-white px-5 pt-3 pb-14 lg:p-8 hero-curve lg:shadow-lg lg:shadow-blue-950/10">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-blue-100">
+                <i class="ph-fill ph-wifi-slash text-sm"></i>
+                Zero-Internet Protection
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-2.5">Offline Safety</h2>
+              <p class="text-sm text-blue-100/90 mt-1">Stay safe even without internet.</p>
+            </div>
+
+            <div class="bg-emerald-50/95 text-slate-900 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-md flex items-center justify-between gap-4 lg:min-w-[360px]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-brand-safe text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <i class="ph-fill ph-shield-check text-2xl"></i>
+                </div>
+                <div>
+                  <p class="text-base font-bold text-emerald-950 leading-tight">Offline-ready</p>
+                  <p class="text-xs text-emerald-800/85 mt-0.5 leading-snug">Your safety features work without an internet connection.</p>
+                </div>
+              </div>
+              <span id="offline-ready-badge" class="px-3 py-1 rounded-full bg-emerald-200/80 text-emerald-900 text-xs font-bold shrink-0">Active</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="px-4 sm:px-6 lg:px-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section class="lg:col-span-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-brand-navy">Network &amp; Services</h3>
+              <span class="text-xs text-slate-400">Hardware status</span>
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm divide-y divide-slate-100">
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-full bg-emerald-50 text-brand-safe flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-map-pin text-2xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-brand-navy">GPS / Location</p>
+                    <p class="text-xs text-slate-500 truncate">Use your location for safety alerts.</p>
+                  </div>
+                </div>
+                <span id="gps-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-brand-safe"></span>
+                  Available
+                </span>
+              </div>
+
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-full bg-red-50 text-brand-danger flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-x text-2xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-brand-navy">In-built Network</p>
+                    <p class="text-xs text-slate-500 truncate">Works without mobile network.</p>
+                  </div>
+                </div>
+                <span id="mesh-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand-danger border border-red-200 text-xs font-bold shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-brand-danger"></span>
+                  No connection
+                </span>
+              </div>
+
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-chat-dots text-2xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-brand-navy">SMS Fallback</p>
+                    <p class="text-xs text-slate-500 truncate">Get alerts via SMS if needed.</p>
+                  </div>
+                </div>
+                <span id="sms-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-brand-safe"></span>
+                  Available
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="offline-contacts-heading" class="text-base font-bold text-brand-navy">Offline contacts (2)</h3>
+              <button type="button" data-modal-target="manage-contacts-modal" data-modal-toggle="manage-contacts-modal" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-xs font-bold transition">
+                <span>Manage</span>
+                <i class="ph-bold ph-caret-right text-xs"></i>
+              </button>
+            </div>
+
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm divide-y divide-slate-100">
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="text-sm font-bold text-brand-navy w-4">1.</span>
+                  <a href="tel:+2348061234567" aria-label="Call Favour Adebanjo" class="w-10 h-10 rounded-full bg-brand-navy hover:bg-brand-blue text-white flex items-center justify-center shrink-0 transition">
+                    <i class="ph-fill ph-phone text-lg"></i>
+                  </a>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-brand-navy truncate">Favour Adebanjo</p>
+                    <p class="text-xs font-medium text-slate-500">+234 806 123 4567</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-blue-50 text-brand-blue text-xs font-bold shrink-0">Primary</span>
+              </div>
+
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="text-sm font-bold text-brand-navy w-4">2.</span>
+                  <a href="tel:+2348089876513" aria-label="Call Kehinde Ojo" class="w-10 h-10 rounded-full bg-brand-navy hover:bg-brand-blue text-white flex items-center justify-center shrink-0 transition">
+                    <i class="ph-fill ph-phone text-lg"></i>
+                  </a>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-brand-navy truncate">Kehinde Ojo</p>
+                    <p class="text-xs font-medium text-slate-500">+234 808 987 6513</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-brand-navy text-xs font-bold shrink-0">Secondary</span>
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-2.5">
+              <h3 class="text-base font-bold text-brand-navy">Safety Tips</h3>
+              <div class="bg-blue-50/90 border border-blue-200/80 rounded-2xl p-4 flex items-center gap-4">
+                <div class="w-11 h-11 rounded-xl bg-brand-navy text-white flex items-center justify-center shrink-0">
+                  <i class="ph-fill ph-shield-warning text-2xl"></i>
+                </div>
+                <div class="h-9 w-px bg-brand-blue/30 shrink-0"></div>
+                <p class="text-sm font-medium text-brand-navy leading-snug">
+                  Keep your emergency contacts updated for quick assistance.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden">
+    <div class="relative h-[74px] parabola-dock border-t border-slate-200/70 flex items-center justify-around px-2">
+      <a href="#home" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[11px] font-medium">Home</span>
+      </a>
+      <a href="#map" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-map-pin text-2xl"></i>
+        <span class="text-[11px] font-medium">Map</span>
+      </a>
+      <div class="w-14"></div>
+      <a href="#offline" class="flex flex-col items-center justify-center gap-1 w-16 text-brand-blue">
+        <i class="ph-fill ph-wifi-slash text-2xl"></i>
+        <span class="text-[11px] font-semibold">Offline</span>
+      </a>
+      <button type="button" id="open-more-drawer" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-list text-2xl"></i>
+        <span class="text-[11px] font-medium">More</span>
+      </button>
+    </div>
+    <button type="button" id="parabola-trigger-btn" aria-label="Open Quick Offline Drawer" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-brand-blue to-brand-navy text-white shadow-xl shadow-blue-900/35 ring-4 ring-white flex items-center justify-center active:scale-95 transition">
+      <i id="parabola-trigger-icon" class="ph-fill ph-shield-plus text-2xl transition-transform duration-300"></i>
+    </button>
+  </div>
+
+  <div id="parabola-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 opacity-0 pointer-events-none lg:hidden"></div>
+  <div id="parabola-drawer-panel" class="drawer-panel fixed inset-x-0 bottom-0 z-50 bg-white shadow-2xl px-6 pt-5 pb-8 translate-y-full lg:hidden">
+    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-4"></div>
+    <div class="text-center mb-5">
+      <h3 class="text-base font-bold text-slate-900">Offline Quick Actions</h3>
+      <p class="text-xs text-slate-500">Dispatch SMS fallback or verify GPS lock</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mb-5">
+      <button type="button" onclick="closeParabolaDrawer(); showOfflineToast('SMS Fallback Queued', 'Alert payload staged for primary & secondary contacts.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-blue-50 text-brand-blue active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blue text-white flex items-center justify-center">
+          <i class="ph-fill ph-chat-dots text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Test SMS</span>
+      </button>
+      <button type="button" onclick="closeParabolaDrawer(); showOfflineToast('GPS Lock Verified', 'Satellite coordinates cached locally.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-emerald-50 text-emerald-700 active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-safe text-white flex items-center justify-center">
+          <i class="ph-fill ph-crosshair text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Cache GPS</span>
+      </button>
+      <a href="tel:+2348061234567" onclick="closeParabolaDrawer()" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-slate-100 text-slate-800 active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-navy text-white flex items-center justify-center">
+          <i class="ph-fill ph-phone-call text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Call Primary</span>
+      </a>
+    </div>
+    <button type="button" id="close-parabola-drawer" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Close</button>
+  </div>
+
+  <div id="info-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">How Offline Safety Works</h3>
+          <button type="button" data-modal-hide="info-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <p class="text-sm text-slate-600 mt-3 leading-relaxed">When data is unavailable, SafeLife caches your GPS coordinates and dispatches emergency alerts through SMS fallback to your priority contacts.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="manage-contacts-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Manage Offline Contacts</h3>
+          <button type="button" data-modal-hide="manage-contacts-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <p class="text-sm text-slate-600 mt-3">Primary and secondary contacts are synced to local storage for SMS fallback.</p>
+        <button type="button" data-modal-hide="manage-contacts-modal" onclick="showOfflineToast('Contacts Synced', 'Local offline contact list is up to date.')" class="mt-4 w-full py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-bold transition">Sync Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="offline-toast" class="fixed top-20 right-4 z-50 hidden max-w-xs bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-start gap-3">
+    <i class="ph-fill ph-wifi-slash text-emerald-400 text-xl shrink-0 mt-0.5"></i>
+    <div>
+      <p id="offline-toast-title" class="text-sm font-bold"></p>
+      <p id="offline-toast-body" class="text-xs text-slate-300 mt-0.5"></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+  <script>
+    const parabolaTrigger = document.getElementById('parabola-trigger-btn');
+    const parabolaIcon = document.getElementById('parabola-trigger-icon');
+    const openMoreBtn = document.getElementById('open-more-drawer');
+    const closeDrawerBtn = document.getElementById('close-parabola-drawer');
+    const drawerBackdrop = document.getElementById('parabola-drawer-backdrop');
+    const drawerPanel = document.getElementById('parabola-drawer-panel');
+    let isDrawerOpen = false;
+
+    function openParabolaDrawer() {
+      isDrawerOpen = true;
+      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.remove('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(45deg)';
+    }
+
+    function closeParabolaDrawer() {
+      isDrawerOpen = false;
+      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.add('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(0deg)';
+    }
+
+    parabolaTrigger.addEventListener('click', () => isDrawerOpen ? closeParabolaDrawer() : openParabolaDrawer());
+    openMoreBtn.addEventListener('click', openParabolaDrawer);
+    closeDrawerBtn.addEventListener('click', closeParabolaDrawer);
+    drawerBackdrop.addEventListener('click', closeParabolaDrawer);
+
+    let toastTimer;
+    function showOfflineToast(title, body) {
+      const toast = document.getElementById('offline-toast');
+      document.getElementById('offline-toast-title').textContent = title;
+      document.getElementById('offline-toast-body').textContent = body;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (window.history.length > 1) window.history.back();
+    });
+
+    const syncBtn = document.getElementById('sync-offline-btn');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => {
+        showOfflineToast('Fallback Verified', 'GPS and SMS fallback channels are ready.');
+      });
+    }
+
+    window.SafeLifeOffline = {
+      setServices({ gpsAvailable, meshConnected, smsAvailable }) {
+        const gpsEl = document.getElementById('gps-status-pill');
+        const meshEl = document.getElementById('mesh-status-pill');
+        const smsEl = document.getElementById('sms-status-pill');
+        if (typeof gpsAvailable === 'boolean') {
+          gpsEl.className = gpsAvailable
+            ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0'
+            : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand-danger border border-red-200 text-xs font-bold shrink-0';
+          gpsEl.innerHTML = `<span class="w-2 h-2 rounded-full ${gpsAvailable ? 'bg-brand-safe' : 'bg-brand-danger'}"></span>${gpsAvailable ? 'Available' : 'Unavailable'}`;
+        }
+        if (typeof meshConnected === 'boolean') {
+          meshEl.className = meshConnected
+            ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0'
+            : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand-danger border border-red-200 text-xs font-bold shrink-0';
+          meshEl.innerHTML = `<span class="w-2 h-2 rounded-full ${meshConnected ? 'bg-brand-safe' : 'bg-brand-danger'}"></span>${meshConnected ? 'Connected' : 'No connection'}`;
+        }
+        if (typeof smsAvailable === 'boolean') {
+          smsEl.className = smsAvailable
+            ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0'
+            : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand-danger border border-red-200 text-xs font-bold shrink-0';
+          smsEl.innerHTML = `<span class="w-2 h-2 rounded-full ${smsAvailable ? 'bg-brand-safe' : 'bg-brand-danger'}"></span>${smsAvailable ? 'Available' : 'Unavailable'}`;
+        }
+      },
+      setContactCount(count) {
+        document.getElementById('offline-contacts-heading').textContent = `Offline contacts (${count})`;
+      }
+    };
+  </script>
+</body>
+</html>
