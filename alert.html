@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SafeLife — Emergency Alert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#062863',
+              blue: '#1664FF',
+              safe: '#10B956',
+              danger: '#DC1426',
+              crimson: '#B9101F'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #F4F7FC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .alert-curve {
+      border-bottom-left-radius: 50% 34px;
+      border-bottom-right-radius: 50% 34px;
+    }
+    @media (min-width: 1024px) {
+      .alert-curve {
+        border-radius: 1.25rem;
+      }
+    }
+    .parabola-dock {
+      background: radial-gradient(circle 34px at 50% 0, transparent 33px, #ffffff 34px);
+      filter: drop-shadow(0 -6px 18px rgba(6, 40, 99, 0.08));
+    }
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      border-top-left-radius: 50% 28px;
+      border-top-right-radius: 50% 28px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .alert-pulse::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      animation: pulseRing 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-28 lg:pb-10">
+  <div class="flex min-h-screen">
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-brand-navy text-white z-40 border-r border-white/10">
+      <div class="flex items-center gap-3 px-6 h-20 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center shadow-lg shadow-blue-900/40">
+          <i class="ph-fill ph-shield-check text-2xl text-white"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight">SafeLife</span>
+          <p class="text-[11px] text-blue-200 leading-none mt-0.5">Emergency Dispatch</p>
+        </div>
+      </div>
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <a href="#home" data-nav="home" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-house text-xl"></i>
+          <span>Home</span>
+        </a>
+        <a href="#map" data-nav="map" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-map-pin text-xl"></i>
+          <span>Live Map</span>
+        </a>
+        <a href="#alerts" data-nav="alerts" class="nav-item flex items-center justify-between px-4 py-3 rounded-xl bg-red-600/90 text-white font-semibold text-sm shadow-sm transition">
+          <div class="flex items-center gap-3">
+            <i class="ph-fill ph-warning text-xl"></i>
+            <span>Active Alert</span>
+          </div>
+          <span class="bg-white text-brand-danger text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Live</span>
+        </a>
+        <a href="#contacts" data-nav="contacts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-users-three text-xl"></i>
+          <span>Trusted Contacts</span>
+        </a>
+        <a href="#history" data-nav="history" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-clock-counter-clockwise text-xl"></i>
+          <span>Safety History</span>
+        </a>
+        <a href="#offline" data-nav="offline" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+          <i class="ph ph-wifi-slash text-xl"></i>
+          <span>Offline Safety</span>
+        </a>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <div class="p-3 rounded-xl bg-red-500/15 border border-red-400/30">
+          <div class="flex items-center justify-between text-xs font-semibold text-red-200">
+            <span>Escalation Timer</span>
+            <span id="sidebar-timer" class="font-mono text-white">14:32</span>
+          </div>
+          <p class="text-[11px] text-red-100/80 mt-1">Auto-dispatching to backup responders if unresolved.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
+      <header class="sticky top-0 z-30 bg-brand-danger lg:bg-white lg:border-b lg:border-slate-200 text-white lg:text-slate-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button type="button" id="back-btn" aria-label="Go back" class="w-10 h-10 rounded-xl bg-white/15 lg:bg-slate-100 hover:bg-white/25 lg:hover:bg-slate-200 flex items-center justify-center transition">
+              <i class="ph-bold ph-arrow-left text-xl"></i>
+            </button>
+            <div class="hidden lg:block">
+              <div class="flex items-center gap-2.5">
+                <h1 class="text-xl font-bold text-slate-900">Emergency Alert</h1>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-brand-danger border border-red-200">
+                  <span class="w-2 h-2 rounded-full bg-brand-danger animate-pulse"></span>
+                  Active Incident
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">Help has been notified. Stay calm.</p>
+            </div>
+            <span class="lg:hidden text-base font-bold tracking-tight">Emergency Alert</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="cancel-alert-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 lg:bg-slate-100 hover:bg-white/25 lg:hover:bg-slate-200 transition">
+              Mark Safe
+            </button>
+            <a href="tel:112" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white lg:bg-brand-danger text-brand-danger lg:text-white shadow-sm hover:opacity-95 transition">
+              <i class="ph-fill ph-phone-call text-base"></i>
+              Call 112
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-6xl mx-auto lg:px-8 lg:py-6 space-y-5">
+        <section class="relative bg-gradient-to-b from-brand-danger to-brand-crimson text-white px-5 pt-4 pb-14 lg:p-8 alert-curve lg:shadow-lg lg:shadow-red-950/10">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="flex flex-col lg:flex-row items-center text-center lg:text-left gap-4 lg:gap-6">
+              <div class="relative alert-pulse w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
+                <i class="ph-fill ph-warning text-4xl lg:text-5xl text-white"></i>
+              </div>
+              <div>
+                <h2 class="text-2xl lg:text-3xl font-extrabold tracking-tight">Emergency Alert</h2>
+                <p class="text-sm lg:text-base text-red-50/95 mt-1">Help has been notified. Stay calm.</p>
+              </div>
+            </div>
+            <div class="hidden lg:flex items-center gap-4 bg-black/15 border border-white/20 rounded-2xl px-5 py-4">
+              <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
+                <i class="ph-fill ph-timer text-2xl text-white"></i>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-red-100 font-semibold">Escalation Timer</p>
+                <p id="desktop-timer" class="text-2xl font-extrabold font-mono tabular-nums">14:32</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="px-4 sm:px-6 lg:px-0 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-3.5">
+            <button type="button" id="incident-time-card" data-modal-target="incident-modal" data-modal-toggle="incident-modal" class="w-full bg-white hover:bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4 text-left transition">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-brand-navy/10 text-brand-navy flex items-center justify-center shrink-0">
+                  <i class="ph-fill ph-clock-countdown text-2xl"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-500">Incident time</p>
+                  <p id="incident-time-value" class="text-base font-bold text-brand-navy truncate mt-0.5">Apr 26, 2025 • 9:41 AM</p>
+                </div>
+              </div>
+              <i class="ph-bold ph-caret-right text-slate-400 text-lg shrink-0"></i>
+            </button>
+
+            <button type="button" id="location-card" data-modal-target="location-modal" data-modal-toggle="location-modal" class="w-full bg-white hover:bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4 text-left transition">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-brand-navy/10 text-brand-navy flex items-center justify-center shrink-0">
+                  <i class="ph-fill ph-map-pin text-2xl"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-500">Location</p>
+                  <p id="location-address-value" class="text-base font-bold text-brand-navy truncate mt-0.5">Lekki Phase 1, Lagos, Nigeria</p>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span id="location-accuracy-value" class="text-xs font-semibold text-slate-600">Accuracy: 12m</span>
+                    <i class="ph-fill ph-target text-brand-safe text-sm"></i>
+                  </div>
+                </div>
+              </div>
+              <i class="ph-bold ph-caret-right text-slate-400 text-lg shrink-0"></i>
+            </button>
+
+            <button type="button" id="contacts-card" data-modal-target="contacts-modal" data-modal-toggle="contacts-modal" class="w-full bg-white hover:bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4 text-left transition">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-brand-navy/10 text-brand-navy flex items-center justify-center shrink-0">
+                  <i class="ph-fill ph-users-three text-2xl"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-500">Contacts notified</p>
+                  <p id="contacts-notified-value" class="text-base font-bold text-brand-navy truncate mt-0.5">2 of 3 contacts</p>
+                </div>
+              </div>
+              <i class="ph-bold ph-caret-right text-slate-400 text-lg shrink-0"></i>
+            </button>
+
+            <div class="lg:hidden bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-brand-danger/15 text-brand-danger flex items-center justify-center">
+                  <i class="ph-fill ph-timer text-2xl"></i>
+                </div>
+                <span class="text-sm font-bold text-brand-danger">Escalation timer</span>
+              </div>
+              <span id="mobile-timer" class="text-xl font-extrabold font-mono tabular-nums text-brand-danger">14:32</span>
+            </div>
+
+            <div class="pt-1">
+              <a href="tel:112" id="call-emergency-btn" class="w-full py-4 px-6 rounded-2xl bg-brand-danger hover:bg-brand-crimson text-white font-bold text-base shadow-lg shadow-red-600/25 flex items-center justify-center gap-3 transition active:scale-[0.99]">
+                <i class="ph-fill ph-phone-call text-2xl"></i>
+                <span>Call emergency services</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-brand-navy">Alert delivery</h3>
+                <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">Synced</span>
+              </div>
+              <ol class="divide-y divide-slate-100">
+                <li class="py-3.5 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-brand-safe text-white flex items-center justify-center">
+                      <i class="ph-bold ph-check text-sm"></i>
+                    </span>
+                    <span class="text-sm font-semibold text-slate-900">Sent</span>
+                  </div>
+                  <span id="delivery-sent-time" class="text-sm font-semibold text-slate-600 tabular-nums">9:41 AM</span>
+                </li>
+                <li class="py-3.5 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-brand-safe text-white flex items-center justify-center">
+                      <i class="ph-bold ph-check text-sm"></i>
+                    </span>
+                    <span class="text-sm font-semibold text-slate-900">Delivered</span>
+                  </div>
+                  <span id="delivery-delivered-time" class="text-sm font-semibold text-slate-600 tabular-nums">9:41 AM</span>
+                </li>
+                <li class="py-3.5 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span id="ack-icon" class="w-7 h-7 rounded-full bg-brand-safe text-white flex items-center justify-center">
+                      <i class="ph-bold ph-check text-sm"></i>
+                    </span>
+                    <span class="text-sm font-semibold text-slate-900">Acknowledged</span>
+                  </div>
+                  <span id="delivery-ack-time" class="text-sm font-semibold text-slate-600 tabular-nums">9:42 AM</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden">
+    <div class="relative h-[74px] parabola-dock border-t border-slate-200/70 flex items-center justify-around px-2">
+      <a href="#home" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[11px] font-medium">Home</span>
+      </a>
+      <a href="#map" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-map-pin text-2xl"></i>
+        <span class="text-[11px] font-medium">Map</span>
+      </a>
+      <div class="w-14"></div>
+      <a href="#alerts" class="relative flex flex-col items-center justify-center gap-1 w-16 text-brand-danger">
+        <i class="ph-fill ph-warning text-2xl"></i>
+        <span class="text-[11px] font-semibold">Alert</span>
+        <span class="absolute top-0.5 right-3 w-2.5 h-2.5 rounded-full bg-brand-danger ring-2 ring-white"></span>
+      </a>
+      <button type="button" id="open-more-drawer" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+        <i class="ph ph-list text-2xl"></i>
+        <span class="text-[11px] font-medium">More</span>
+      </button>
+    </div>
+    <button type="button" id="parabola-trigger-btn" aria-label="Open Emergency Actions Drawer" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-brand-danger to-brand-crimson text-white shadow-xl shadow-red-900/35 ring-4 ring-white flex items-center justify-center active:scale-95 transition">
+      <i id="parabola-trigger-icon" class="ph-fill ph-phone-call text-2xl transition-transform duration-300"></i>
+    </button>
+  </div>
+
+  <div id="parabola-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 opacity-0 pointer-events-none lg:hidden"></div>
+  <div id="parabola-drawer-panel" class="drawer-panel fixed inset-x-0 bottom-0 z-50 bg-white shadow-2xl px-6 pt-5 pb-8 translate-y-full lg:hidden">
+    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-4"></div>
+    <div class="text-center mb-5">
+      <h3 class="text-base font-bold text-slate-900">Emergency Response Actions</h3>
+      <p class="text-xs text-slate-500">Coordinate responders or update your status</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mb-5">
+      <a href="tel:112" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-red-50 text-brand-danger active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-danger text-white flex items-center justify-center">
+          <i class="ph-fill ph-phone-call text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Call 112</span>
+      </a>
+      <button type="button" onclick="closeParabolaDrawer(); showAlertToast('GPS Refreshed', 'Updated coordinates transmitted to responders.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-blue-50 text-brand-blue active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blue text-white flex items-center justify-center">
+          <i class="ph-fill ph-crosshair text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Ping GPS</span>
+      </button>
+      <button type="button" onclick="closeParabolaDrawer(); showAlertToast('Audio Stream', 'Encrypted incident audio recording active.');" class="flex flex-col items-center gap-2 p-3 rounded-2xl bg-slate-100 text-slate-800 active:scale-95 transition">
+        <div class="w-11 h-11 rounded-full bg-brand-navy text-white flex items-center justify-center">
+          <i class="ph-fill ph-microphone text-xl"></i>
+        </div>
+        <span class="text-xs font-semibold">Record</span>
+      </button>
+    </div>
+    <button type="button" id="close-parabola-drawer" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Close</button>
+  </div>
+
+  <div id="incident-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Incident Details</h3>
+          <button type="button" data-modal-hide="incident-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <p class="text-sm text-slate-600 mt-3">Triggered at <strong class="text-slate-900">Apr 26, 2025 • 9:41 AM</strong>. Automated dispatch log ID is preserved for backend audit sync.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="location-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">GPS Telemetry</h3>
+          <button type="button" data-modal-hide="location-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <p class="text-sm text-slate-600 mt-3"><strong class="text-slate-900">Lekki Phase 1, Lagos, Nigeria</strong> — Horizontal accuracy: <strong class="text-brand-safe">12m</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="contacts-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full h-full">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Notified Contacts</h3>
+          <button type="button" data-modal-hide="contacts-modal" class="text-slate-400 hover:text-slate-700"><i class="ph ph-x text-lg"></i></button>
+        </div>
+        <ul class="mt-3 space-y-2.5 text-sm">
+          <li class="flex justify-between"><span class="font-medium text-slate-800">Contact 1</span><span class="text-emerald-600 font-semibold">Acknowledged</span></li>
+          <li class="flex justify-between"><span class="font-medium text-slate-800">Contact 2</span><span class="text-emerald-600 font-semibold">Delivered</span></li>
+          <li class="flex justify-between"><span class="font-medium text-slate-800">Contact 3</span><span class="text-amber-600 font-semibold">Retrying</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="alert-toast" class="fixed top-20 right-4 z-50 hidden max-w-xs bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-start gap-3">
+    <i class="ph-fill ph-info text-sky-400 text-xl shrink-0 mt-0.5"></i>
+    <div>
+      <p id="alert-toast-title" class="text-sm font-bold"></p>
+      <p id="alert-toast-body" class="text-xs text-slate-300 mt-0.5"></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+  <script>
+    const parabolaTrigger = document.getElementById('parabola-trigger-btn');
+    const parabolaIcon = document.getElementById('parabola-trigger-icon');
+    const openMoreBtn = document.getElementById('open-more-drawer');
+    const closeDrawerBtn = document.getElementById('close-parabola-drawer');
+    const drawerBackdrop = document.getElementById('parabola-drawer-backdrop');
+    const drawerPanel = document.getElementById('parabola-drawer-panel');
+    let isDrawerOpen = false;
+
+    function openParabolaDrawer() {
+      isDrawerOpen = true;
+      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.remove('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(45deg)';
+    }
+
+    function closeParabolaDrawer() {
+      isDrawerOpen = false;
+      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      drawerPanel.classList.add('translate-y-full');
+      parabolaIcon.style.transform = 'rotate(0deg)';
+    }
+
+    parabolaTrigger.addEventListener('click', () => isDrawerOpen ? closeParabolaDrawer() : openParabolaDrawer());
+    openMoreBtn.addEventListener('click', openParabolaDrawer);
+    closeDrawerBtn.addEventListener('click', closeParabolaDrawer);
+    drawerBackdrop.addEventListener('click', closeParabolaDrawer);
+
+    let toastTimer;
+    function showAlertToast(title, body) {
+      const toast = document.getElementById('alert-toast');
+      document.getElementById('alert-toast-title').textContent = title;
+      document.getElementById('alert-toast-body').textContent = body;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    let remainingSeconds = 14 * 60 + 32;
+    function renderTimers() {
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const secs = String(remainingSeconds % 60).padStart(2, '0');
+      const formatted = `${mins}:${secs}`;
+      ['mobile-timer', 'desktop-timer', 'sidebar-timer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = formatted;
+      });
+    }
+    renderTimers();
+
+    const escalationInterval = setInterval(() => {
+      if (remainingSeconds > 0) {
+        remainingSeconds -= 1;
+        renderTimers();
+      } else {
+        clearInterval(escalationInterval);
+        showAlertToast('Escalation Reached', 'Backup emergency dispatch triggered.');
+      }
+    }, 1000);
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (window.history.length > 1) window.history.back();
+    });
+
+    document.getElementById('cancel-alert-btn').addEventListener('click', () => {
+      clearInterval(escalationInterval);
+      showAlertToast('Status Updated', 'Marked alert as safe; notify your backend endpoint to resolve.');
+    });
+
+    window.SafeLifeAlert = {
+      setEscalationSeconds(sec) { remainingSeconds = Math.max(0, sec); renderTimers(); },
+      setLocation(address, accuracyMeters) {
+        document.getElementById('location-address-value').textContent = address;
+        document.getElementById('location-accuracy-value').textContent = `Accuracy: ${accuracyMeters}m`;
+      },
+      setContactsNotified(notified, total) {
+        document.getElementById('contacts-notified-value').textContent = `${notified} of ${total} contacts`;
+      },
+      setDeliveryTimes({ sent, delivered, acknowledged }) {
+        if (sent) document.getElementById('delivery-sent-time').textContent = sent;
+        if (delivered) document.getElementById('delivery-delivered-time').textContent = delivered;
+        if (acknowledged) document.getElementById('delivery-ack-time').textContent = acknowledged;
+      }
+    };
+  </script>
+</body>
+</html>
