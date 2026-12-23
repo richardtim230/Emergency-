@@ -73,30 +73,30 @@
         </div>
       </div>
       <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-        <a href="#home" data-nav="home" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-medium text-sm transition">
+        <a href="index.html" data-nav="home" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-medium text-sm transition">
           <i class="ph-fill ph-house text-xl"></i>
           <span>Home</span>
         </a>
-        <a href="#map" data-nav="map" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="journey.html" data-nav="map" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-map-pin text-xl"></i>
           <span>Live Map</span>
         </a>
-        <a href="#alerts" data-nav="alerts" class="nav-item flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="alert.html" data-nav="alerts" class="nav-item flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <div class="flex items-center gap-3">
             <i class="ph ph-bell text-xl"></i>
             <span>Alerts</span>
           </div>
           <span id="sidebar-alert-badge" class="bg-brand-danger text-white text-[11px] font-bold px-2 py-0.5 rounded-full">2</span>
         </a>
-        <a href="#contacts" data-nav="contacts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="contacts.html" data-nav="contacts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-users-three text-xl"></i>
           <span>Trusted Contacts</span>
         </a>
-        <a href="#history" data-nav="history" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="history.html" data-nav="history" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-clock-counter-clockwise text-xl"></i>
           <span>Safety History</span>
         </a>
-        <a href="#offline" data-nav="offline" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
+        <a href="offline.html" data-nav="offline" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 hover:text-white font-medium text-sm transition">
           <i class="ph ph-wifi-slash text-xl"></i>
           <span>Offline Safety</span>
         </a>
@@ -274,11 +274,11 @@
 
   <div class="fixed bottom-0 inset-x-0 z-40 lg:hidden">
     <div class="relative h-[74px] parabola-dock border-t border-slate-200/70 flex items-center justify-around px-2">
-      <a href="#home" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-brand-blue">
+      <a href="index.html" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-brand-blue">
         <i class="ph-fill ph-house text-2xl"></i>
         <span class="text-[11px] font-semibold">Home</span>
       </a>
-      <a href="#map" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
+      <a href="journey.html" class="mobile-nav-item flex flex-col items-center justify-center gap-1 w-16 text-slate-500 hover:text-brand-blue">
         <i class="ph ph-map-pin text-2xl"></i>
         <span class="text-[11px] font-medium">Map</span>
       </a>
@@ -467,5 +467,6 @@
     window.addEventListener('online', updateConnectionStatus);
     window.addEventListener('offline', updateConnectionStatus);
   </script>
+<script src="shared.js"></script>
 </body>
 </html>

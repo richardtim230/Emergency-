@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Journey Safety</title>
+<title>SafeLife — Journey Safety</title>
 <script>
   (()=>{const t=localStorage.getItem('theme')||'system';
   document.documentElement.classList.toggle('dark',t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));})();
@@ -164,7 +164,7 @@
    CONFIG — point these at your backend and map services.
    ====================================================================== */
 const CONFIG = {
-  appName: 'Safeguard',
+  appName: 'SafeLife',
   apiBase: '/api',
   tokenKey: 'token',
   emergencyNumber: '112',
@@ -184,10 +184,10 @@ const CONFIG = {
     route:   'https://router.project-osrm.org/route/v1/driving',
     country: 'ng'
   },
-  routes: { home: '/', contacts: '/trusted-contacts', alerts: '/alerts', settings: '/settings', sos: '/sos', journey: '/journey', help: '/help' }
+  routes: { home: 'index.html', contacts: 'contacts.html', alerts: 'alert.html', settings: 'settings.html', sos: 'sos.html', journey: 'journey.html', help: 'help.html' }
 };
 // Opened from a file or with ?demo, requests and GPS are simulated (Victoria Island to Lekki Phase 1).
-const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo') || !document.querySelector('meta[name="safelife-api"]');
 const DEMO_START = { lat: 6.4281, lng: 3.4219 }, DEMO_DEST = { lat: 6.4474, lng: 3.4723 };
 
 const state = { profile: { name: 'Favour Adebajo', email: 'favour.adebajo@example.com' },
@@ -433,5 +433,6 @@ document.addEventListener('DOMContentLoaded', () => {
   api(CONFIG.endpoints.profile).then(d => { const p = d.profile || d.user || d; if (p && p.name) { state.profile = { name: p.name, email: p.email || '' }; renderProfile(); } }).catch(() => {});
 });
 </script>
+<script src="shared.js"></script>
 </body>
 </html>

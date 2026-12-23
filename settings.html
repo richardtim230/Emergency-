@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Settings</title>
+<title>SafeLife — Settings</title>
 <script>
   // Apply saved theme before paint (prevents a light flash in dark mode)
   (()=>{const t=localStorage.getItem('theme')||'system';
@@ -143,7 +143,7 @@
    CONFIG — point these at your backend. Everything else reads from here.
    ====================================================================== */
 const CONFIG = {
-  appName: 'Safeguard',
+  appName: 'SafeLife',
   apiBase: '/api',
   tokenKey: 'token',                     // same localStorage key as the rest of your dashboard
   endpoints: {
@@ -153,14 +153,14 @@ const CONFIG = {
     version:  '/app/version'             // GET  -> { updateAvailable: boolean, latest: '1.0.0' }
   },
   routes: {
-    home: '/', contacts: '/trusted-contacts', alerts: '/alerts', settings: '/settings',
-    notifications: '/settings/notifications', privacy: '/settings/privacy',
-    terms: '/terms', policy: '/privacy-policy', help: '/help', login: '/login'
+    home: 'index.html', contacts: 'contacts.html', alerts: 'alert.html', settings: 'settings.html',
+    notifications: 'notifications.html', privacy: 'privacy.html',
+    terms: 'terms.html', policy: 'privacy.html', help: 'help.html', login: 'index.html'
   },
   version: '1.0.0'
 };
 // Opened from a file or with ?demo, requests are simulated so the UI can be previewed without a server.
-const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo') || !document.querySelector('meta[name="safelife-api"]');
 
 const state = {
   profile: { name: 'Favour Adebajo', email: 'favour.adebajo@example.com' },
@@ -426,5 +426,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderNav(); renderSections(); renderProfile(); initOverlays(); loadSettings();
 });
 </script>
+<script src="shared.js"></script>
 </body>
 </html>

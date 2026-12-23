@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SOS</title>
+<title>SafeLife — SOS</title>
 <script>
   (()=>{const t=localStorage.getItem('theme')||'system';
   document.documentElement.classList.toggle('dark',t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));})();
@@ -177,7 +177,7 @@
    CONFIG — point these at your backend.
    ====================================================================== */
 const CONFIG = {
-  appName: 'Safeguard',
+  appName: 'SafeLife',
   apiBase: '/api',
   tokenKey: 'token',
   holdMs: 3000,                          // how long the button must be held
@@ -188,10 +188,10 @@ const CONFIG = {
     settings: '/settings',               // PATCH -> { discreetSOS: boolean }
     profile:  '/profile'                 // GET  -> { name, email }
   },
-  routes: { home: '/', contacts: '/trusted-contacts', alerts: '/alerts', settings: '/settings', sos: '/sos', help: '/help' }
+  routes: { home: 'index.html', contacts: 'contacts.html', alerts: 'alert.html', settings: 'settings.html', sos: 'sos.html', help: 'help.html' }
 };
 // Opened from a file or with ?demo, requests are simulated so the UI can be previewed without a server.
-const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo') || !document.querySelector('meta[name="safelife-api"]');
 
 const state = { profile: { name: 'Favour Adebajo', email: 'favour.adebajo@example.com' }, discreet: localStorage.getItem('discreetSOS') === '1', alertId: null };
 
@@ -334,6 +334,7 @@ async function fire() {
 }
 
 function showResult(ok, location, msg) {
+  if (ok && window.SafeLifeLog) window.SafeLifeLog('SOS alert sent', { locationAvailable: !!location });
   const box = $('#result');
   box.classList.remove('hidden');
   box.className = 'mt-5 w-full max-w-md rounded-2xl border p-4 ' + (ok
@@ -413,5 +414,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }).catch(() => {});
 });
 </script>
+<script src="shared.js"></script>
 </body>
 </html>
