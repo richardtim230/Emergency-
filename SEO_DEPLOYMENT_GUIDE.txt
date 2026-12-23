@@ -1,0 +1,11 @@
+ADEJUMO FATHIAT — SEO DEPLOYMENT
+1. Upload fathiat2_seo_optimized.html as your public homepage (usually index.html), or update your existing homepage.
+2. Before publishing, replace YOUR-PUBLIC-HOMEPAGE with the exact HTTPS homepage URL in the templates below, and put them in your website root as robots.txt and sitemap.xml. Do not use a GitHub repository URL unless it is the actual public website. If using GitHub Pages at a project subpath, put sitemap.xml and robots.txt at the host root if you control it; otherwise follow host constraints.
+3. Add this line in the HTML head after replacing the placeholder:
+<link rel="canonical" href="YOUR-PUBLIC-HOMEPAGE">
+<meta property="og:url" content="YOUR-PUBLIC-HOMEPAGE">
+Do not add a canonical until the actual URL is confirmed.
+4. Submit the actual sitemap URL in Google Search Console and Bing Webmaster Tools. Inspect the homepage in Google Search Console and request indexing. Verify it returns HTTP 200, is public, and is not blocked. Test structured data and social preview after deployment.
+5. Existing section navigation uses URL fragments; these are not independently indexable pages. The main page is the target. For independently ranked section pages, use real paths and static/pre-rendered content, preserving the single-active-section experience.
+6. Replace generic portfolio video labels with accurate descriptions after reviewing the videos. Do not invent views, partnerships, or performance claims. Existing marketing claims and TikTok example data should be verified or removed before publication. Social image availability and live deployment were not tested.
+7. No SEO change guarantees ranking or indexing. Use descriptive content, share the public site from relevant profiles, and review Search Console after deployment.
